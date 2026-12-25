@@ -120,8 +120,7 @@ def download_tab(app_input: Inputs) -> None:
             "Export row-level yearly occupation data including employment counts, "
             "percentage changes, and AI exposure scores. Use the sidebar to filter "
             "by level, year range, gender, age group, and occupation. Unlike the "
-            "charts, the data include ages 65 to 69, which SCB reports from 2023; "
-            "zeros for that band in earlier years mean not reported.",
+            "charts, the data include ages 65 to 69, which SCB reports from 2023.",
             class_="text-muted mb-3",
         )
 

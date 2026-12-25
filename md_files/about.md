@@ -52,7 +52,7 @@ Employment is broken down by seven age bands: Early Career 1 (16-24), Early Care
 
 ### Caveats
 
-- **Ages 65 to 69**: SCB reports this age band only from 2023. The charts and tables leave it out so that all years are comparable. In the Download tab it is part of Senior (50+), and its zeros before 2023 mean "not reported".
+- **Ages 65 to 69**: SCB reports this age band only from 2023. The charts and tables leave it out so that all years are comparable. In the Download tab it is part of Senior (50+), so totals for that group are not comparable between 2022 and 2023.
 - **Break in 2023**: from 2023, SCB estimates the occupation of people whose occupation was missing. The group without a known occupation fell from about 258,000 people in 2022 to 27,000 in 2023. Much of the growth between those two years therefore reflects better coverage, not new jobs. This also affects 3-year and 5-year changes that span 2023.
 - **Change of source in 2020**: SCB moved from one employment register (RAMS) to another (BAS), which may affect comparisons across that year.
 - **AI scores after {LAST_AI_YEAR}**: {LAST_AI_YEAR} is the last year with DAIOE scores. Later years repeat the {LAST_AI_YEAR} scores.

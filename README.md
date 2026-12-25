@@ -110,7 +110,7 @@ Each stage runs on push, daily cron at 00:00 UTC, or manual `workflow_dispatch`.
 | Stage | Workflow | What it does |
 | --- | --- | --- |
 | `scb_pull` | `01_scb_pull_to_daioe_pull.yml` | Fetches SCB yearly employment data and publishes it to the `pipeline-data-latest` release |
-| `daioe_pull` | `02_daioe_pull_to_development.yml` | Merges DAIOE AI-exposure scores, produces `daioe_scb_years_processed.parquet`, publishes it to the same release and commits it to `development` |
+| `daioe_pull` | `02_daioe_pull_to_development.yml` | Merges DAIOE AI-exposure scores, produces `daioe_scb_years_processed.parquet`, checks it with `scripts/validate.py`, publishes it to the same release and commits it to `development` |
 | `development` | `03_development_to_main.yml` | Runs the tests, checks the dataset with `scripts/validate.py`, promotes all deploy files to `main`, and publishes the dataset releases |
 | `main` | `sync_to_hub.yml` | Syncs `main` to the Hugging Face Space, triggering a Docker rebuild |
 
