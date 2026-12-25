@@ -99,19 +99,27 @@ jobs:
           fetch-depth: 0
           ref: ${{ env.TARGET_BRANCH }}
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Keep the current dataset for comparison
+        run: |
+          mkdir -p previous
+          cp data/daioe_scb_years_processed.parquet previous/
+
       - name: Download data artifact
         uses: actions/download-artifact@v7
         with:
           name: daioe-output
           path: data/
 
-      - name: Validate artifact
+      # Gate: a failure here stops the job before the release and the target
+      # branch are updated. The script comes from the target branch.
+      - name: Validate the dataset before publishing it
         run: |
-          set -euo pipefail
-          if [ ! -f "data/daioe_scb_years_processed.parquet" ]; then
-            echo "ERROR: Missing expected parquet file in artifact."
-            exit 1
-          fi
+          uv run --no-project --with polars python scripts/validate.py \
+            data/daioe_scb_years_processed.parquet \
+            --previous previous/daioe_scb_years_processed.parquet
 
       - name: Publish to release
         env:
