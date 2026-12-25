@@ -12,9 +12,8 @@ Run
 """
 
 from datetime import UTC, datetime
-from pathlib import Path
 
-from src.config import DAIOE_SOURCE, SCB_SOURCE
+from src.config import DAIOE_SOURCE, OUTPUT_PATH, SCB_SOURCE
 from src.daioe import (
     derive_ssyk_levels,
     extend_daioe_years,
@@ -30,7 +29,6 @@ from src.sources import load_sources, remove_military
 def main() -> None:
     """Run the DAIOE processing pipeline end to end."""
     start = datetime.now(tz=UTC)
-    out_path = Path.cwd().resolve() / "data" / "daioe_scb_years_processed.parquet"
 
     log("=== DAIOE Processing Pipeline ===")
 
@@ -58,8 +56,8 @@ def main() -> None:
     processed_lf = build_processed(final_lf, changes_lf)
     log("Changes computed and columns ordered.")
 
-    processed_lf.sink_parquet(out_path)
-    log(f"Saved: {out_path}")
+    processed_lf.sink_parquet(OUTPUT_PATH)
+    log(f"Saved: {OUTPUT_PATH}")
 
     duration = datetime.now(tz=UTC) - start
     log(f"Pipeline complete in {duration}")

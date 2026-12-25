@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+DATA_DIR: Path = Path(__file__).resolve().parent.parent / "data"
+
 # joseph-data/07_translate_ssyk was renamed and transferred; it is now
 # ai-econ-lab/daioe_translations.
 DAIOE_SOURCE: str = (
@@ -13,12 +15,9 @@ DAIOE_SOURCE: str = (
 # here by workflow 01); this was fetching the same-named file from
 # joseph-data/AI_Econ_daioe_years (a different, now-retired repo) instead
 # of reading the local copy already sitting in this checkout.
-SCB_SOURCE: Path = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "processed"
-    / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
-)
+SCB_SOURCE: Path = DATA_DIR / "processed" / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
+OUTPUT_PATH: Path = DATA_DIR / "daioe_scb_years_processed.parquet"
+
 SSYK12_MIN_YEAR: int = 2014
 SSYK4_CODE_LEN: int = 4
 QUINTILE_BOUNDS: tuple[int, int, int, int] = (20, 40, 60, 80)
