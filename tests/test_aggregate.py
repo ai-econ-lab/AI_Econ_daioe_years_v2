@@ -87,4 +87,5 @@ def test_names_file_has_one_name_per_code_and_all_parents() -> None:
     assert names.columns == ["code", "name"]
     assert names.height == len(codes)
     assert names["name"].null_count() == 0
+    assert names["name"].equals(names["name"].str.strip_chars())
     assert {code[:digits] for code in codes for digits in (1, 2, 3)} <= codes

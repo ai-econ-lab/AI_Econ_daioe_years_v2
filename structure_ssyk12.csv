@@ -9,7 +9,7 @@
 8,"Mechanical manufacturing and transport workers, etc."
 9,Elementary occupations
 0,Armed forces occupations
-11,"Legislators, chief executives and senior government officials "
+11,"Legislators, chief executives and senior government officials"
 12,Administrative and commercial managers
 13,Production and specialized services managers
 14,Education managers
@@ -103,7 +103,7 @@
 231,University and higher education teachers
 232,Vocational education teachers
 233,Secondary education teachers
-234,Primary- and pre-school teachers 
+234,Primary- and pre-school teachers
 235,Teaching professionals not elsewhere classified
 241,"Accountants, financial analysts and fund managers"
 242,"Organisation analysts, policy administrators and human resource specialists"
@@ -127,7 +127,7 @@
 333,Business services agents
 334,Administrative and specialized secretaries
 335,Tax and related government associate professionals
-336,Police officers 
+336,Police officers
 341,Social work and religious associate professionals
 342,"Athletes, fitness instructors and recreational workers"
 343,"Photographers, interior decorators and entertainers"
@@ -278,7 +278,7 @@
 2145,Engineering professionals in chemical technology
 2146,"Engineering professionals in mining-, metallurgy technology and related professionals"
 2149,Engineering professionals not elsewhere classified
-2161,Architects 
+2161,Architects
 2162,Landscape architects
 2163,"Architects, town and traffic planners"
 2164,Cartographers and surveyors
@@ -298,14 +298,14 @@
 2223,Anaesthesia nurses
 2224,District nurses
 2225,Psychiatry nurses
-2226,Nurses - Ambulance 
+2226,Nurses - Ambulance
 2227,Nurses - geriatric
-2228,Nurses - Intensive care 
+2228,Nurses - Intensive care
 2231,Nurses - operation
 2232,Nurses - children
 2233,Nurses - school
 2234,Company nurses
-2235,Nurses - radiology 
+2235,Nurses - radiology
 2239,Other specialist nurses
 2241,Psychologists
 2242,Psychotherapists
@@ -330,7 +330,7 @@
 2342,Recreation leaders
 2343,Preschool teachers
 2351,Special teachers and special needs teachers
-2352,School counsellor 
+2352,School counsellor
 2359,Teaching professionals not elsewhere classified
 2411,Accountants
 2412,Financial controllers
@@ -349,7 +349,7 @@
 2514,System testers and test managers
 2515,System administrators
 2516,Security specialists (ICT)
-2519,ICT-specialist professionals not elsewhere classified 
+2519,ICT-specialist professionals not elsewhere classified
 2611,Lawyers
 2612,Judges
 2613,Prosecutors
@@ -384,14 +384,14 @@
 3121,Construction and mining supervisors
 3122,Manufacturing supervisors
 3151,Ships' engineers
-3152,Ships' deck officers 
+3152,Ships' deck officers
 3153,Aircraft pilots and related associate professionals
 3154,Air traffic controllers
-3155,Aircraft maintenance technician 
+3155,Aircraft maintenance technician
 3211,Medical imaging and therapeutic equipment technicians
 3212,Medical and pathology laboratory technicians
 3213,Prescriptionists
-3214,Dental and orthopaedic technicians 
+3214,Dental and orthopaedic technicians
 3215,Chemical and physical science technicians
 3230,Traditional and complementary medicine associate professionals
 3240,Veterinary assistants
@@ -573,26 +573,26 @@
 8114,"Machine operator, cement, stone and other mineral products"
 8115,Shot firers and blasters
 8116,"Stonemasons, stone cutters, splitters and carvers"
-8121,"Machine operators, metal finishing, plating and coating "
+8121,"Machine operators, metal finishing, plating and coating"
 8122,Metal melter and rolling-mill operators
 8129,Metal processing plant operators not elsewhere classified
-8131,"Machine operators, pharmaceutical products "
-8132,"Machine operators, chemical and photographic products "
-8141,"Machine operators, rubber products "
-8142,"Machine operators, plastic products "
-8143,"Machine operators, paper products "
-8151,"Machine operators, bleaching, dyeing and cleaning "
+8131,"Machine operators, pharmaceutical products"
+8132,"Machine operators, chemical and photographic products"
+8141,"Machine operators, rubber products"
+8142,"Machine operators, plastic products"
+8143,"Machine operators, paper products"
+8151,"Machine operators, bleaching, dyeing and cleaning"
 8159,"Machine operators not elsewhere classified, textile, fur and leather products"
-8161,"Machine operators, meat- and fish-processing "
-8162,"Machine operators, dairy-products "
-8163,"Machine operators, baked-goods, cereal and chocolate-products "
-8169,"Machine operators not elsewhere classified, food and related products "
+8161,"Machine operators, meat- and fish-processing"
+8162,"Machine operators, dairy-products"
+8163,"Machine operators, baked-goods, cereal and chocolate-products"
+8169,"Machine operators not elsewhere classified, food and related products"
 8171,Paper pulp plant operators
 8172,Papermaking plant operators
 8173,"Wood processing, sawmill and plywood plant operators"
-8174,"Machine operators, wood treaters "
+8174,"Machine operators, wood treaters"
 8181,"Machine operators, packing, bottling and labelling"
-8189,"Machine operators not elsewhere classified, stationary plant and "
+8189,"Machine operators not elsewhere classified, stationary plant and"
 8191,Power production and water treatment plant operators
 8192,Chemical processing plant controllers
 8193,Metal production process controllers
