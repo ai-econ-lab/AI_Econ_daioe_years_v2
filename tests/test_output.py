@@ -73,3 +73,15 @@ def test_build_processed_adds_changes_newest_first(
     assert out["chg_1y"].to_list() == [5, None]
     assert out.columns[:4] == ["year", "level", "ssyk_code", "occupation"]
     assert out.columns[-1] == "daioe_x_wavg"
+
+
+def test_build_processed_rejects_duplicate_changes(
+    scb_lf: pl.LazyFrame,
+    daioe_levels: pl.LazyFrame,
+) -> None:
+    """Duplicate change rows raise an error instead of duplicating employment."""
+    final_lf = build_final_merge(scb_lf, daioe_levels)
+    changes_lf = compute_changes(final_lf)
+
+    with pytest.raises(pl.exceptions.ComputeError):
+        build_processed(final_lf, pl.concat([changes_lf, changes_lf])).collect()

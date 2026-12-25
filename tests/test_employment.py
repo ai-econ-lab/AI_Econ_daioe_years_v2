@@ -75,6 +75,12 @@ def test_compute_changes_keeps_groups_separate() -> None:
     assert out["chg_1y"].to_list() == [None, 10, None, -100]
 
 
+def test_add_age_groups_rejects_an_unknown_age_band() -> None:
+    """A new or renamed SCB band raises an error instead of passing through."""
+    with pytest.raises(pl.exceptions.InvalidOperationError):
+        add_age_groups(pl.LazyFrame({"age": ["70-74"]})).collect()
+
+
 def test_compute_changes_from_zero_has_a_change_but_no_percentage() -> None:
     """Growth from a real zero counts as jobs, but has no percentage."""
     out = compute_changes(yearly_counts([0, 40])).sort("year").collect()

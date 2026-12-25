@@ -10,11 +10,8 @@ DAIOE_SOURCE: str = (
     "https://raw.githubusercontent.com/ai-econ-lab/daioe_translations/main/"
     "03_translated_files/daioe_ssyk2012_translated.csv"
 )
-# This branch's own workflow already checks out data/processed/
-# ssyk12_aggregated_ssyk4_to_ssyk1.parquet (built by scb_pull, committed
-# here by workflow 01); this was fetching the same-named file from
-# joseph-data/AI_Econ_daioe_years (a different, now-retired repo) instead
-# of reading the local copy already sitting in this checkout.
+# Built by scb_pull and published to the pipeline-data-latest release;
+# workflow 02 downloads it here before running main.py.
 SCB_SOURCE: Path = DATA_DIR / "processed" / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
 OUTPUT_PATH: Path = DATA_DIR / "daioe_scb_years_processed.parquet"
 

@@ -60,7 +60,12 @@ def build_processed(
 
     """
     join_cols = ["year", "level", "ssyk_code", "age", "sex"]
-    processed = final_lf.join(changes_lf, on=join_cols, how="left")
+    processed = final_lf.join(
+        changes_lf,
+        on=join_cols,
+        how="left",
+        validate="1:1",
+    )
 
     first_cols = [
         "year",

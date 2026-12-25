@@ -39,6 +39,8 @@ def add_age_groups(scb_lf: pl.LazyFrame) -> pl.LazyFrame:
     """
     Map raw SCB age bands to career-stage labels and append as ``age_group``.
 
+    An age band missing from ``AGE_MAP`` raises an error.
+
     Parameters
     ----------
     scb_lf : pl.LazyFrame
@@ -50,7 +52,7 @@ def add_age_groups(scb_lf: pl.LazyFrame) -> pl.LazyFrame:
         Input frame with an additional ``age_group`` string column.
 
     """
-    return scb_lf.with_columns(pl.col("age").replace(AGE_MAP).alias("age_group"))
+    return scb_lf.with_columns(pl.col("age").replace_strict(AGE_MAP).alias("age_group"))
 
 
 def compute_changes(final_lf: pl.LazyFrame) -> pl.LazyFrame:
