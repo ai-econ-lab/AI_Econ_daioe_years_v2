@@ -1,7 +1,7 @@
 [project]
 name = "ai-econ-daioe-years-v2"
 version = "0.1.0"
-description = "Shiny dashboard visualising annual Swedish employment trends by age group with DAIOE AI-exposure scores"
+description = "Shiny dashboard visualizing annual Swedish employment trends by age group with DAIOE AI-exposure scores"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
@@ -10,13 +10,19 @@ dependencies = [
     "kaleido>=1.0.0",
     "openpyxl>=3.1.5",
     "pandas>=3.0.2",
-    "pathlib>=1.0.1",
     "plotly[express]>=6.7.0",
     "polars>=1.40.1",
     "pyarrow>=24.0.0",
     "shiny[theme]>=1.6.1",
     "shinywidgets>=0.8.1",
 ]
+
+[dependency-groups]
+dev = ["pytest>=9.0.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
 
 [tool.ruff.lint]
 ignore = [
