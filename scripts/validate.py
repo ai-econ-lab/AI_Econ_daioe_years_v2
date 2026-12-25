@@ -1,10 +1,9 @@
 """
 validate.py.
 ------------
-Gate for the yearly dataset the app deploys and publishes. Workflow 02 runs it
-before updating `development` and the pipeline release, and workflow 03 before
-anything is promoted to `main` or released. Exits non-zero listing every failed
-check.
+Gate for the yearly dataset the app deploys and publishes. The pipeline workflow
+runs it before the new dataset replaces the one in data/. Exits non-zero listing
+every failed check.
 
 Usage:
     python scripts/validate.py data/daioe_scb_years_processed.parquet

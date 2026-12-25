@@ -1,8 +1,7 @@
 [project]
 name = "daioe-ex"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "Adds DAIOE AI exposure scores to the SCB employment data"
 requires-python = ">=3.14"
 dependencies = [
     "polars>=1.38.1",
@@ -17,3 +16,6 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"

@@ -17,7 +17,7 @@ def load_sources(
     daioe_url : str
         URL of the translated DAIOE SSYK2012 parquet file.
     scb_url : str
-        URL of the aggregated SCB parquet on the daioe_pull branch.
+        Path of the aggregated SCB parquet written by pipeline/scb.
 
     Returns
     -------

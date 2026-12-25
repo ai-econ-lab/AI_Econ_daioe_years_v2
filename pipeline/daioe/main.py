@@ -1,7 +1,7 @@
 """
 DAIOE Processing Pipeline.
 
-Reads the SCB aggregated parquet already available in data/processed/,
+Reads the SCB aggregated parquet written by pipeline/scb,
 loads the DAIOE exposure index, derives SSYK hierarchy levels, computes
 employment-weighted aggregates and percentile ranks, builds 1/3/5-year
 employment changes, and writes the final processed parquet.
@@ -62,7 +62,7 @@ def main() -> None:
     processed_lf = build_processed(final_lf, changes_lf)
     log("Changes computed and columns ordered.")
 
-    processed_lf.sink_parquet(OUTPUT_PATH)
+    processed_lf.sink_parquet(OUTPUT_PATH, mkdir=True)
     log(f"Saved: {OUTPUT_PATH}")
 
     duration = datetime.now(tz=UTC) - start

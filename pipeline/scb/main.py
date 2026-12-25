@@ -3,7 +3,7 @@ SCB Employment Pipeline.
 
 Downloads yearly employment by occupation, age and sex from Statistics Sweden
 (SCB), merges the overlapping SSYK 2012 tables into one series, adds it up to
-all four SSYK levels, and writes the parquet used by the daioe_pull branch.
+all four SSYK levels, and writes the parquet used by pipeline/daioe.
 
 Run
 ---

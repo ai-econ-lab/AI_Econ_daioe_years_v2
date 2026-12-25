@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-DATA_DIR: Path = Path(__file__).resolve().parent.parent / "data"
+STAGE_DIR: Path = Path(__file__).resolve().parent.parent
 
 # joseph-data/07_translate_ssyk was renamed and transferred; it is now
 # ai-econ-lab/daioe_translations.
@@ -10,10 +10,12 @@ DAIOE_SOURCE: str = (
     "https://raw.githubusercontent.com/ai-econ-lab/daioe_translations/main/"
     "03_translated_files/daioe_ssyk2012_translated.parquet"
 )
-# Built by scb_pull and published to the pipeline-data-latest release;
-# workflow 02 downloads it here before running main.py.
-SCB_SOURCE: Path = DATA_DIR / "processed" / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
-OUTPUT_PATH: Path = DATA_DIR / "daioe_scb_years_processed.parquet"
+# Written by pipeline/scb, which has to run first.
+SCB_SOURCE: Path = (
+    STAGE_DIR.parent / "scb/data/processed/ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
+)
+# Not the app's copy in data/: the workflow checks the file before copying it.
+OUTPUT_PATH: Path = STAGE_DIR / "data" / "daioe_scb_years_processed.parquet"
 
 SSYK12_MIN_YEAR: int = 2014
 SSYK4_CODE_LEN: int = 4
