@@ -4,7 +4,12 @@ import polars as pl
 import pytest
 
 from src.config import AGE_MAP
-from src.employment import add_age_groups, build_scb_ssyk4, compute_changes
+from src.employment import (
+    add_age_groups,
+    build_scb_ssyk4,
+    compute_changes,
+    drop_unreported_ages,
+)
 
 
 def yearly_counts(
@@ -89,12 +94,17 @@ def test_compute_changes_from_zero_has_a_change_but_no_percentage() -> None:
     assert out["pct_chg_1y"].to_list() == [None, None]
 
 
-def test_compute_changes_skips_years_before_ages_65_to_69_were_reported() -> None:
-    """The band's first reported year is not counted as job growth."""
-    counts = yearly_counts([0, 0, 50, 60], age="065-69", start=2021)
+def test_ages_65_to_69_start_in_their_first_reported_year() -> None:
+    """Earlier rows are dropped, so the first reported year is not job growth."""
+    oldest = yearly_counts([0, 0, 50, 60], age="065-69", start=2021)
+    other = yearly_counts([0, 5], start=2021)
 
-    out = compute_changes(counts).sort("year").collect()
+    kept = drop_unreported_ages(pl.concat([oldest, other]))
+    out = compute_changes(kept).sort("age", "year").collect()
 
-    assert out["chg_1y"].to_list() == [None, None, None, 10]
-    assert out["pct_chg_1y"].to_list() == [None, None, None, pytest.approx(20.0)]
-    assert out["chg_3y"].to_list() == [None, None, None, None]
+    assert out.select("age", "year", "chg_1y", "chg_3y").rows() == [
+        ("065-69", 2023, None, None),
+        ("065-69", 2024, 10, None),
+        ("25-29", 2021, None, None),
+        ("25-29", 2022, 5, None),
+    ]

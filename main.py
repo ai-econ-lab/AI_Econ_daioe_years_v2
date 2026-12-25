@@ -19,7 +19,12 @@ from src.daioe import (
     extend_daioe_years,
     flag_carried_forward,
 )
-from src.employment import add_age_groups, build_scb_ssyk4, compute_changes
+from src.employment import (
+    add_age_groups,
+    build_scb_ssyk4,
+    compute_changes,
+    drop_unreported_ages,
+)
 from src.exposure import add_exposure_levels, build_all_levels, merge_daioe_scb
 from src.log import log
 from src.output import build_final_merge, build_processed
@@ -36,6 +41,7 @@ def main() -> None:
     log("Sources loaded.")
 
     daioe_lf, scb_lf = remove_military(daioe_lf, scb_lf)
+    scb_lf = drop_unreported_ages(scb_lf)
 
     daioe_lf = derive_ssyk_levels(daioe_lf)
     daioe_extended = extend_daioe_years(daioe_lf, scb_lf)

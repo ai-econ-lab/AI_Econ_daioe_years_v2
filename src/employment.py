@@ -10,6 +10,30 @@ from src.config import (
 )
 
 
+def drop_unreported_ages(scb_lf: pl.LazyFrame) -> pl.LazyFrame:
+    """
+    Remove ages 65-69 in the years before SCB reported them.
+
+    Their zeros mean "not reported". Without these rows, changes for the band
+    are null until there is an earlier reported year to compare with.
+
+    Parameters
+    ----------
+    scb_lf : pl.LazyFrame
+        SCB frame with ``age`` and ``year``.
+
+    Returns
+    -------
+    pl.LazyFrame
+        Input frame without the unreported rows.
+
+    """
+    return scb_lf.filter(
+        (pl.col("age") != OLDEST_AGE_BAND)
+        | (pl.col("year") >= OLDEST_AGE_BAND_FIRST_YEAR),
+    )
+
+
 def build_scb_ssyk4(scb_lf: pl.LazyFrame) -> pl.LazyFrame:
     """
     Aggregate SCB employment counts to the year x SSYK4 level.
@@ -64,8 +88,7 @@ def compute_changes(final_lf: pl.LazyFrame) -> pl.LazyFrame:
 
     When the prior count is zero, the absolute change is kept but the percent
     change is null, because growth from zero has no meaningful percentage.
-    Both are null for ages 65-69 when the prior year is before 2023, since
-    SCB did not report that band then and its zeros are not real counts.
+    Each group's years must be consecutive, but groups may start later.
 
     Parameters
     ----------
@@ -86,10 +109,7 @@ def compute_changes(final_lf: pl.LazyFrame) -> pl.LazyFrame:
 
     changes = []
     for lag in (1, 3, 5):
-        reported = (pl.col("age") != OLDEST_AGE_BAND) | (
-            pl.col("year") - lag >= OLDEST_AGE_BAND_FIRST_YEAR
-        )
-        prior = pl.when(reported).then(count.shift(lag).over(keys))
+        prior = count.shift(lag).over(keys)
         changes += [
             (count - prior).alias(f"chg_{lag}y"),
             ((count / prior.replace(0, None) - 1) * 100).alias(f"pct_chg_{lag}y"),
