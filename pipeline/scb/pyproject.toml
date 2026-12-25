@@ -1,0 +1,22 @@
+[project]
+name = "ssyk4-scb-data"
+version = "0.1.0"
+description = "Pulls yearly employment by occupation from Statistics Sweden (SCB)"
+requires-python = ">=3.14"
+dependencies = [
+    "polars>=1.38.0",
+    "pyscbwrapper>=0.1.2",
+]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"

@@ -1,125 +1,69 @@
-name: Development → Main
+name: Update the data
 
 on:
-  push:
-    branches:
-      - development
-  workflow_dispatch:
-    inputs:
-      source_branch:
-        description: "Source branch to promote deploy files from"
-        required: false
-        default: "development"
-      target_branch:
-        description: "Target branch to push deploy files into"
-        required: false
-        default: "main"
   schedule:
-    - cron: "45 0 * * *"  # daily at 00:45 UTC
+    - cron: "0 0 * * *"  # daily at 00:00 UTC
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/**"
+      - scripts/validate.py
+      - .github/workflows/pipeline.yml
+  workflow_dispatch:
 
+# One run at a time, and never stop one halfway through publishing.
 concurrency:
-  group: deploy-sync-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: pipeline
 
 permissions:
   contents: write
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
-
-# ============ Promote deployable app files ============ #
+  DATASET: daioe_scb_years_processed.parquet
+  POLARS_MAX_THREADS: "4"
 
 jobs:
-  sync-deploy-files:
+  update:
     runs-on: ubuntu-latest
-    env:
-      SOURCE_BRANCH: ${{ github.event.inputs.source_branch || vars.SOURCE_BRANCH || 'development' }}
-      TARGET_BRANCH: ${{ github.event.inputs.target_branch || vars.TARGET_BRANCH || 'main' }}
-      # Everything main gets from the source branch.
-      DEPLOY_PATHS: >-
-        app.py src md_files
-        data/daioe_scb_years_processed.parquet
-        data/svenska_titlar.csv data/sok_nyckelord.csv
-        Dockerfile .dockerignore pyproject.toml uv.lock .python-version README.md
-
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
-          ref: ${{ env.SOURCE_BRANCH }}
-          path: source
+          ref: main
+      - uses: astral-sh/setup-uv@v7
 
-      - name: Create deploy bundle
+      - name: Pull the SCB employment data
+        working-directory: pipeline/scb
         run: |
-          set -euo pipefail
-          # tar fails, and stops the job, if any of the paths is missing.
-          tar -czf deploy-files.tgz --exclude=__pycache__ -C source ${DEPLOY_PATHS}
+          uv run --frozen pytest
+          uv run --frozen python main.py
 
-      - name: Checkout target
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          ref: ${{ env.TARGET_BRANCH }}
-          path: target
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version-file: source/.python-version
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-
-      # Gates: a failure in either step stops the job before anything is committed
-      # to main, so a broken app or a bad dataset is never deployed or released.
-      - name: Test the app before promoting it
-        run: uv run --directory source --frozen pytest
-
-      - name: Validate the dataset before promoting it
+      - name: Add the DAIOE scores
+        working-directory: pipeline/daioe
         run: |
-          set -euo pipefail
-          previous_args=()
-          if [ -f target/data/daioe_scb_years_processed.parquet ]; then
-            previous_args=(--previous target/data/daioe_scb_years_processed.parquet)
-          fi
-          uv run --no-project --with polars python source/scripts/validate.py \
-            source/data/daioe_scb_years_processed.parquet "${previous_args[@]}"
+          uv run --frozen pytest
+          uv run --frozen python main.py
 
-      - name: Apply deploy bundle
+      # Gate: if the dataset or the app's tests fail, the job stops before
+      # anything is committed, released or deployed.
+      - name: Check the dataset, and the app with it
         run: |
-          set -euo pipefail
-          # Start from an empty src/, so deleted modules also disappear on main.
-          rm -rf target/src
-          tar -xzf deploy-files.tgz -C target
+          uv run --frozen python scripts/validate.py \
+            "pipeline/daioe/data/${DATASET}" --previous "data/${DATASET}"
+          cp "pipeline/daioe/data/${DATASET}" data/
+          uv run --frozen pytest
 
-      - name: Commit and push
-        working-directory: target
+      - name: Commit the dataset if it changed
         run: |
-          set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- ${DEPLOY_PATHS}
-
+          git add "data/${DATASET}"
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore: promote deployable app files [skip ci]"
-
-          for attempt in 1 2 3 4 5; do
-            if git push origin "${TARGET_BRANCH}"; then
-              exit 0
-            fi
-            echo "Push rejected (attempt ${attempt}/5); rebasing onto latest ${TARGET_BRANCH} and retrying..."
-            git fetch origin "${TARGET_BRANCH}"
-            git rebase "origin/${TARGET_BRANCH}"
-            sleep $((attempt * 5))
-          done
-
-          echo "ERROR: failed to push to ${TARGET_BRANCH} after 5 attempts."
-          exit 1
+          git commit -m "chore: update the dataset"
+          git pull --rebase origin main
+          git push origin main
 
       # dataset-latest is the current published dataset and is overwritten on
       # every run; the previous copy is downloaded first so the snapshot step
@@ -144,7 +88,7 @@ jobs:
               --target main \
               --title "AI-SCB Years - dataset (latest)" \
               --notes "Latest published dataset."
-          gh release upload dataset-latest source/data/daioe_scb_years_processed.parquet \
+          gh release upload dataset-latest data/daioe_scb_years_processed.parquet \
             --repo "${GITHUB_REPOSITORY}" --clobber
 
       # dataset-latest cannot be cited as a fixed version. When the published
@@ -161,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          new_file=source/data/daioe_scb_years_processed.parquet
+          new_file=data/daioe_scb_years_processed.parquet
           old_file=previous/daioe_scb_years_processed.parquet
           unchanged=false
           if [ -f "${old_file}" ] && uv run --no-project --with polars python -c '
@@ -196,3 +140,9 @@ jobs:
               --notes "Snapshot of the published dataset, ${day}."
           gh release upload "${tag}" "${new_file}" \
             --repo "${GITHUB_REPOSITORY}" --clobber
+
+  deploy:
+    needs: update
+    uses: ./.github/workflows/sync_to_hub.yml
+    secrets:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}

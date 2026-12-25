@@ -6,9 +6,6 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Dev/scratch files
-app_v*.py
-
 # Git
 .git/
 .gitignore

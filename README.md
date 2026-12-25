@@ -65,8 +65,14 @@ uv run shiny run app.py --reload
 uv tool run ruff check .
 uv tool run ruff format .
 
-# Run the tests
+# Run the tests: the app, then the two pipeline stages
 uv run pytest
+uv run --directory pipeline/scb pytest
+uv run --directory pipeline/daioe pytest
+
+# Rebuild the dataset; the result is pipeline/daioe/data/daioe_scb_years_processed.parquet
+uv run --directory pipeline/scb python main.py
+uv run --directory pipeline/daioe python main.py
 
 # Build and run the Docker image
 docker build -t ai-econ-daioe-years .
@@ -87,32 +93,35 @@ src/
   exposure_charts.py                      # AI exposure bar and radar charts
   tables.py                               # Great Tables rendering
   export.py                               # PNG, CSV, Parquet and Excel export
-tests/                                    # Run by CI before promotion
+tests/                                    # Tests for the app and the dataset checks
 data/
-  daioe_scb_years_processed.parquet       # Runtime dataset (auto-updated by CI)
+  daioe_scb_years_processed.parquet       # The app's dataset (updated by CI)
 scripts/
-  validate.py                             # Dataset checks run by CI before promotion
+  validate.py                             # Checks a new dataset has to pass
+pipeline/                                 # Builds the dataset; each stage has its own packages
+  scb/                                    # Yearly employment from the SCB API
+  daioe/                                  # Adds the AI exposure scores and changes
 md_files/
   intro.md                                # Sidebar intro text
   about.md                                # About tab content
-.github/workflows/                        # CI pipeline (see below)
+.github/workflows/                        # See below
 ```
 
-## CI Pipeline
+## Automation
 
 ```mermaid
 graph LR
-    scb_pull --> daioe_pull --> development --> main --> HF[Hugging Face Spaces]
+    scb[pipeline/scb] --> daioe[pipeline/daioe] --> check[Checks and tests] --> main --> HF[Hugging Face Spaces]
 ```
 
-Each stage runs on push, daily cron at 00:00 UTC, or manual `workflow_dispatch`.
-
-| Stage | Workflow | What it does |
+| Workflow | Runs | What it does |
 | --- | --- | --- |
-| `scb_pull` | `01_scb_pull_to_daioe_pull.yml` | Fetches SCB yearly employment data and publishes it to the `pipeline-data-latest` release |
-| `daioe_pull` | `02_daioe_pull_to_development.yml` | Merges DAIOE AI-exposure scores, produces `daioe_scb_years_processed.parquet`, checks it with `scripts/validate.py`, publishes it to the same release and commits it to `development` |
-| `development` | `03_development_to_main.yml` | Runs the tests, checks the dataset with `scripts/validate.py`, promotes all deploy files to `main`, and publishes the dataset releases |
-| `main` | `sync_to_hub.yml` | Syncs `main` to the Hugging Face Space, triggering a Docker rebuild |
+| `pipeline.yml` | Daily, by hand, or when the pipeline changes on `main` | Pulls the SCB data, adds the DAIOE scores, checks the dataset with `scripts/validate.py` and the app's tests, commits it if it changed, publishes the dataset releases and deploys |
+| `tests.yml` | On pull requests and before every deployment | Runs the tests of the app and both pipeline stages |
+| `sync_to_hub.yml` | On every push to `main`, and after `pipeline.yml` | Runs the tests, then syncs the app to the Hugging Face Space, which rebuilds it |
+| `sync_brand.yml` | Daily | Copies the colors and logo from `ai-econ-lab/brand` |
+
+To change something, work on a short-lived branch and open a pull request to `main`.
 
 ## About the Project
 
