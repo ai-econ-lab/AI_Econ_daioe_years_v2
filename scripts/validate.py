@@ -1,9 +1,10 @@
 """
 validate.py.
 ------------
-Gate for the yearly dataset the app deploys and publishes. Runs in
-03_development_to_main.yml before anything is promoted to `main` or released,
-and exits non-zero listing every failed check.
+Gate for the yearly dataset the app deploys and publishes. Workflow 02 runs it
+before updating `development` and the pipeline release, and workflow 03 before
+anything is promoted to `main` or released. Exits non-zero listing every failed
+check.
 
 Usage:
     python scripts/validate.py data/daioe_scb_years_processed.parquet
@@ -21,6 +22,9 @@ KEY = ["year", "level", "ssyk_code", "age", "sex"]
 EXPECTED_LEVELS = {"SSYK1", "SSYK2", "SSYK3", "SSYK4"}
 EXPECTED_SEXES = {"men", "women"}
 EXPECTED_AGES = 10
+# SCB reports ages 65-69 only from 2023; earlier years must not have the band.
+LATE_AGE_BAND = "065-69"
+LATE_AGE_BAND_FIRST_YEAR = 2023
 EXPECTED_SSYK1_CODES = {str(i) for i in range(1, 10)}
 FIRST_YEAR = 2014
 
@@ -70,8 +74,16 @@ def check_structure(df: pl.DataFrame) -> list[str]:
     if years[0] != FIRST_YEAR:
         failures.append(f"first year is {years[0]}, expected {FIRST_YEAR}")
 
-    if df.group_by("year").agg(pl.len())["len"].n_unique() != 1:
-        failures.append("years do not all have the same number of rows")
+    late = pl.col("age") == LATE_AGE_BAND
+    late_years = sorted(df.filter(late)["year"].unique())
+    if late_years != [year for year in years if year >= LATE_AGE_BAND_FIRST_YEAR]:
+        failures.append(
+            f"ages {LATE_AGE_BAND} cover {late_years}, "
+            f"expected every year from {LATE_AGE_BAND_FIRST_YEAR}"
+        )
+    for ages_in_part in (df.filter(~late), df.filter(late)):
+        if ages_in_part.group_by("year").len()["len"].n_unique() > 1:
+            failures.append("years do not all have the same number of rows")
     return failures
 
 
@@ -138,14 +150,16 @@ def check_values(df: pl.DataFrame) -> list[str]:
 
 
 def check_against_previous(df: pl.DataFrame, previous: pl.DataFrame) -> list[str]:
-    """Check the new dataset has not shrunk or lost columns or years."""
+    """Check the new dataset has not lost columns, years or employment rows."""
     failures = []
 
     lost = sorted(set(previous.columns) - set(df.columns))
     if lost:
         failures.append(f"columns missing versus the deployed data: {lost}")
-    if df.height < previous.height:
-        failures.append(f"{df.height} rows, fewer than the deployed {previous.height}")
+    # Rows without employment may go, such as age bands SCB did not report.
+    gone = previous.filter(pl.col("count") > 0).join(df, on=KEY, how="anti")
+    if gone.height:
+        failures.append(f"{gone.height} deployed rows with employment are missing")
     if df["year"].max() < previous["year"].max():
         failures.append(
             f"latest year {df['year'].max()} is older than the deployed "
