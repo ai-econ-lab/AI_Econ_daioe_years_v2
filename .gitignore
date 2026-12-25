@@ -13,7 +13,6 @@ wheels/
 .venv
 .vscode
 .claude
-src/
 
 # Generated pipeline data: the SCB input is fetched from the
 # pipeline-data-latest GitHub release (see workflow 02), and this
