@@ -8,7 +8,7 @@ DATA_DIR: Path = Path(__file__).resolve().parent.parent / "data"
 # ai-econ-lab/daioe_translations.
 DAIOE_SOURCE: str = (
     "https://raw.githubusercontent.com/ai-econ-lab/daioe_translations/main/"
-    "03_translated_files/daioe_ssyk2012_translated.csv"
+    "03_translated_files/daioe_ssyk2012_translated.parquet"
 )
 # Built by scb_pull and published to the pipeline-data-latest release;
 # workflow 02 downloads it here before running main.py.

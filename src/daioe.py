@@ -27,9 +27,9 @@ def derive_ssyk_levels(daioe_lf: pl.LazyFrame) -> pl.LazyFrame:
 
     """
     return (
-        # The source CSV carries literal NaN for unscored occupations; NaN
-        # would propagate through every mean/sum and rank as the highest
-        # score, so make it null before anything is aggregated.
+        # Unscored occupations must be null, as they are in the source parquet.
+        # NaN would propagate through every mean/sum and rank as the highest
+        # score, so guard against it before anything is aggregated.
         daioe_lf.with_columns((cs.starts_with("daioe_") & cs.float()).fill_nan(None))
         .with_columns(
             pl.col("ssyk2012_4").str.slice(0, 1).alias("code_1"),

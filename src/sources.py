@@ -10,12 +10,12 @@ def load_sources(
     scb_url: str | Path,
 ) -> tuple[pl.LazyFrame, pl.LazyFrame]:
     """
-    Load the DAIOE exposure CSV and the SCB aggregated parquet as LazyFrames.
+    Load the DAIOE exposure and SCB aggregated parquets as LazyFrames.
 
     Parameters
     ----------
     daioe_url : str
-        URL of the translated DAIOE SSYK2012 CSV file.
+        URL of the translated DAIOE SSYK2012 parquet file.
     scb_url : str
         URL of the aggregated SCB parquet on the daioe_pull branch.
 
@@ -25,7 +25,7 @@ def load_sources(
         ``(daioe_lf, scb_lf)`` — both as lazy frames for deferred execution.
 
     """
-    return pl.scan_csv(daioe_url), pl.scan_parquet(scb_url)
+    return pl.scan_parquet(daioe_url), pl.scan_parquet(scb_url)
 
 
 def remove_military(
