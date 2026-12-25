@@ -62,6 +62,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Run tests
+        run: uv run pytest
+
       - name: Run SCB pipeline
         run: uv run python main.py
 
