@@ -69,6 +69,9 @@ jobs:
           gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" \
             -p 'ssyk12_aggregated_ssyk4_to_ssyk1.parquet' -D data/processed --clobber
 
+      - name: Run tests
+        run: uv run pytest
+
       - name: Run DAIOE pipeline
         run: |
           set -euo pipefail
