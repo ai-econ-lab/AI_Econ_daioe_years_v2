@@ -1,1 +1,1 @@
-This dashboard provides data on the current employment by occupation accross the SSYK Levels, and also highlights the changes in the employment for varied levels of AI exposure.
+This dashboard shows yearly employment by occupation at each SSYK level, and how it has changed for occupations with different levels of AI exposure.

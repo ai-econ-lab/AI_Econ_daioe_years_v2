@@ -10,18 +10,18 @@ pinned: false
 
 # DAIOE Years Explorer: Swedish Occupations
 
-An interactive dashboard that brings together yearly employment statistics from Statistics Sweden (SCB) and AI-exposure scores from the DAIOE framework. Built to support research into how AI may be reshaping labour market outcomes across Swedish occupations at all four SSYK 2012 levels.
+An interactive dashboard that brings together yearly employment statistics from Statistics Sweden (SCB) and AI-exposure scores from the DAIOE framework. Built to support research into how AI may be reshaping labor market outcomes across Swedish occupations at all four SSYK 2012 levels.
 
 ## Features
 
 **Single Occupation**
-Inspect one occupation at a time. View a scrolling ribbon of all occupations at the selected SSYK level, employment value boxes (1/3/5-year change, all sexes), an AI exposure bar chart ranked by percentile across sub-domains, and two employment trend charts (percentage change and absolute headcount) broken down by age group. An optional sex overlay appends per-sex lines alongside the aggregate series.
+Inspect one occupation at a time. View employment value boxes (1/3/5-year change, all sexes), an AI exposure bar chart ranked by percentile across sub-domains, and two employment trend charts (percentage change and absolute headcount) broken down by age group. An optional sex overlay appends per-sex lines alongside the aggregate series.
 
 **Compare Occupations**
 Select up to five occupations side by side, with support for cross-level comparison via "All Levels" mode. Includes a summary table with employment and percentage changes, a radar chart comparing AI percentile scores across sub-domains, and a combined annual employment change line chart.
 
 **Download Data**
-Filter by SSYK level, year range, sex, age group, and occupation, then export the underlying row-level data as CSV, Parquet, or Excel.
+Filter by SSYK level, year range, sex, age group, and occupation, then export the underlying row-level data as CSV, Parquet, or Excel. The download includes ages 65 to 69, which SCB reports only from 2023; the charts and tables cover ages 16 to 64.
 
 **About**
 Data sources, key concept definitions, SSYK level descriptions, DAIOE sub-domain coverage, and caveats.
@@ -33,7 +33,7 @@ Data sources, key concept definitions, SSYK level descriptions, DAIOE sub-domain
 | [Swedish Occupational Register, SCB](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/labour-force-supply/the-swedish-occupational-register-with-statistics/) | Yearly employment counts and changes by occupation, sex, and age group |
 | [DAIOE Framework](https://www.ai-econlab.com/ai-exposure-daioe) | Data-driven AI Occupational Exposure scores across multiple AI capability sub-domains |
 
-**Coverage:** Sweden, SSYK 2012 levels 1–4 (major groups through detailed units), updated yearly.
+**Coverage:** Sweden, SSYK 2012 levels 1–4 (major groups through unit groups), updated yearly.
 
 ## Dataset Releases
 
@@ -50,7 +50,7 @@ gh release list --repo ai-econ-lab/AI_Econ_daioe_years_v2
 - **[Plotly](https://plotly.com/python/)** for interactive charts
 - **[Great Tables](https://posit-dev.github.io/great-tables/)** for styled summary tables
 - **[uv](https://github.com/astral-sh/uv)** for dependency management
-- **Docker** for containerised deployment on Hugging Face Spaces
+- **Docker** for containerized deployment on Hugging Face Spaces
 
 ## Local Development
 
@@ -62,8 +62,11 @@ uv sync
 uv run shiny run app.py --reload
 
 # Lint and format
-uv tool run ruff check src/ app.py
-uv tool run ruff format src/ app.py
+uv tool run ruff check .
+uv tool run ruff format .
+
+# Run the tests
+uv run pytest
 
 # Build and run the Docker image
 docker build -t ai-econ-daioe-years .
@@ -73,15 +76,18 @@ docker run --rm -p 7860:7860 ai-econ-daioe-years
 ## Project Structure
 
 ```
-app.py                                    # Shiny Express app (UI + reactive graph)
+app.py                                    # Shiny Express app: theme and the four tabs
 src/
-  data.py                                 # Parquet scan, input choices, markdown loading
-  constants.py                            # METRICS dict, AI column lists, exposure labels
-  calcs.py                                # Pure Polars query functions (no UI)
-  visuals.py                              # Plotly figure builders and occupation ribbon
-  utils.py                                # Great Tables rendering and download helpers
-css/
-  ticker.css                              # Occupation ribbon / ticker styles
+  tabs/                                   # One module per tab
+  components.py                           # Chart card and employment boxes
+  data.py                                 # Dataset, input choices, markdown loading
+  constants.py                            # AI metrics, labels, age groups
+  calcs.py                                # Polars queries (no UI)
+  charts.py                               # Chart style and employment line charts
+  exposure_charts.py                      # AI exposure bar and radar charts
+  tables.py                               # Great Tables rendering
+  export.py                               # PNG, CSV, Parquet and Excel export
+tests/                                    # Run by CI before promotion
 data/
   daioe_scb_years_processed.parquet       # Runtime dataset (auto-updated by CI)
 scripts/
@@ -105,9 +111,9 @@ Each stage runs on push, daily cron at 00:00 UTC, or manual `workflow_dispatch`.
 | --- | --- | --- |
 | `scb_pull` | `01_scb_pull_to_daioe_pull.yml` | Fetches SCB yearly employment data and publishes it to the `pipeline-data-latest` release |
 | `daioe_pull` | `02_daioe_pull_to_development.yml` | Merges DAIOE AI-exposure scores, produces `daioe_scb_years_processed.parquet`, publishes it to the same release and commits it to `development` |
-| `development` | `03_development_to_main.yml` | Checks the dataset with `scripts/validate.py`, promotes all deploy files to `main`, and publishes the dataset releases |
+| `development` | `03_development_to_main.yml` | Runs the tests, checks the dataset with `scripts/validate.py`, promotes all deploy files to `main`, and publishes the dataset releases |
 | `main` | `sync_to_hub.yml` | Syncs `main` to the Hugging Face Space, triggering a Docker rebuild |
 
 ## About the Project
 
-Developed by the [AI-Econ Lab](https://www.ai-econlab.com) as part of ongoing research into the intersection of artificial intelligence and labour markets.
+Developed by the [AI-Econ Lab](https://www.ai-econlab.com) as part of ongoing research into the intersection of artificial intelligence and labor markets.
