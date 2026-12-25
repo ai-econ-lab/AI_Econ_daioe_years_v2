@@ -3,7 +3,11 @@
 import polars as pl
 from polars.testing import assert_frame_equal
 
-from src.daioe import derive_ssyk_levels, extend_daioe_years
+from src.daioe import (
+    derive_ssyk_levels,
+    extend_daioe_years,
+    flag_carried_forward,
+)
 
 
 def test_derive_ssyk_levels_splits_codes_and_drops_early_years() -> None:
@@ -63,3 +67,13 @@ def test_extend_daioe_years_is_unchanged_when_scb_is_not_ahead() -> None:
     out = extend_daioe_years(daioe_lf, pl.LazyFrame({"year": [2023]}))
 
     assert_frame_equal(out.collect(), daioe_lf.collect())
+
+
+def test_flag_carried_forward_marks_only_copied_years() -> None:
+    """Years after the last observed DAIOE year are flagged."""
+    observed = pl.LazyFrame({"year": [2022, 2023]})
+    levels = pl.LazyFrame({"year": [2022, 2023, 2024]})
+
+    out = flag_carried_forward(levels, observed).collect()
+
+    assert out["daioe_carried_forward"].to_list() == [False, False, True]

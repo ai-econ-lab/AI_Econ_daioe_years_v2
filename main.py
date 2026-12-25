@@ -15,7 +15,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from src.config import DAIOE_SOURCE, SCB_SOURCE
-from src.daioe import derive_ssyk_levels, extend_daioe_years
+from src.daioe import (
+    derive_ssyk_levels,
+    extend_daioe_years,
+    flag_carried_forward,
+)
 from src.employment import add_age_groups, build_scb_ssyk4, compute_changes
 from src.exposure import add_exposure_levels, build_all_levels, merge_daioe_scb
 from src.log import log
@@ -36,14 +40,15 @@ def main() -> None:
     daioe_lf, scb_lf = remove_military(daioe_lf, scb_lf)
 
     daioe_lf = derive_ssyk_levels(daioe_lf)
-    daioe_lf = extend_daioe_years(daioe_lf, scb_lf)
+    daioe_extended = extend_daioe_years(daioe_lf, scb_lf)
     log("DAIOE prepared.")
 
     scb_lf_level4 = build_scb_ssyk4(scb_lf)
-    daioe_scb_years = merge_daioe_scb(daioe_lf, scb_lf_level4)
+    daioe_scb_years = merge_daioe_scb(daioe_extended, scb_lf_level4)
 
     daioe_all_levels = build_all_levels(daioe_scb_years)
     daioe_all_levels = add_exposure_levels(daioe_all_levels)
+    daioe_all_levels = flag_carried_forward(daioe_all_levels, daioe_lf)
     log("DAIOE aggregated across all SSYK levels.")
 
     scb_lf = add_age_groups(scb_lf)

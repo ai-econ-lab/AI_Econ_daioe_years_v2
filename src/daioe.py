@@ -81,3 +81,29 @@ def extend_daioe_years(
         .select(daioe_lf.collect_schema().names())
     )
     return pl.concat([daioe_lf, extension], how="vertical")
+
+
+def flag_carried_forward(
+    daioe_all_levels: pl.LazyFrame,
+    daioe_lf: pl.LazyFrame,
+) -> pl.LazyFrame:
+    """
+    Mark years whose DAIOE scores are copies of the last observed year.
+
+    Parameters
+    ----------
+    daioe_all_levels : pl.LazyFrame
+        DAIOE aggregates that include the years added by ``extend_daioe_years``.
+    daioe_lf : pl.LazyFrame
+        DAIOE frame before it was extended, used to find the last observed year.
+
+    Returns
+    -------
+    pl.LazyFrame
+        Input frame with an additional boolean ``daioe_carried_forward`` column.
+
+    """
+    last_observed = daioe_lf.select(pl.max("year")).collect().item()
+    return daioe_all_levels.with_columns(
+        (pl.col("year") > last_observed).alias("daioe_carried_forward"),
+    )
