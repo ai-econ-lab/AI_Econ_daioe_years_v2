@@ -36,6 +36,12 @@ jobs:
     env:
       SOURCE_BRANCH: ${{ github.event.inputs.source_branch || vars.SOURCE_BRANCH || 'development' }}
       TARGET_BRANCH: ${{ github.event.inputs.target_branch || vars.TARGET_BRANCH || 'main' }}
+      # Everything main gets from the source branch.
+      DEPLOY_PATHS: >-
+        app.py src md_files
+        data/daioe_scb_years_processed.parquet
+        data/svenska_titlar.csv data/sok_nyckelord.csv
+        Dockerfile .dockerignore pyproject.toml uv.lock .python-version README.md
 
     steps:
       - name: Checkout source
@@ -45,66 +51,11 @@ jobs:
           ref: ${{ env.SOURCE_BRANCH }}
           path: source
 
-      - name: Validate deploy files
-        run: |
-          set -euo pipefail
-          cd source
-          required_files=(
-            "app.py"
-            "src/__init__.py"
-            "src/constants.py"
-            "src/data.py"
-            "src/calcs.py"
-            "src/visuals.py"
-            "src/utils.py"
-            "md_files/intro.md"
-            "md_files/about.md"
-            "data/daioe_scb_years_processed.parquet"
-            "data/svenska_titlar.csv"
-            "data/sok_nyckelord.csv"
-            "Dockerfile"
-            ".dockerignore"
-            "pyproject.toml"
-            "uv.lock"
-            ".python-version"
-          )
-
-          for file in "${required_files[@]}"; do
-            if [ ! -f "$file" ]; then
-              echo "ERROR: Missing required deploy file: $file"
-              exit 1
-            fi
-          done
-
       - name: Create deploy bundle
         run: |
           set -euo pipefail
-          cd source
-          files=(
-            "app.py"
-            "src/__init__.py"
-            "src/constants.py"
-            "src/data.py"
-            "src/calcs.py"
-            "src/visuals.py"
-            "src/utils.py"
-            "md_files/intro.md"
-            "md_files/about.md"
-            "data/daioe_scb_years_processed.parquet"
-            "data/svenska_titlar.csv"
-            "data/sok_nyckelord.csv"
-            "Dockerfile"
-            ".dockerignore"
-            "pyproject.toml"
-            "uv.lock"
-            ".python-version"
-          )
-
-          if [ -f "README.md" ]; then
-            files+=("README.md")
-          fi
-
-          tar -czf ../deploy-files.tgz "${files[@]}"
+          # tar fails, and stops the job, if any of the paths is missing.
+          tar -czf deploy-files.tgz --exclude=__pycache__ -C source ${DEPLOY_PATHS}
 
       - name: Checkout target
         uses: actions/checkout@v5
@@ -121,8 +72,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v7
 
-      # Gate: a failure here stops the job before anything is committed to
-      # main, so a bad dataset is never deployed or released.
+      # Gates: a failure in either step stops the job before anything is committed
+      # to main, so a broken app or a bad dataset is never deployed or released.
+      - name: Test the app before promoting it
+        run: uv run --directory source --frozen pytest
+
       - name: Validate the dataset before promoting it
         run: |
           set -euo pipefail
@@ -136,6 +90,8 @@ jobs:
       - name: Apply deploy bundle
         run: |
           set -euo pipefail
+          # Start from an empty src/, so deleted modules also disappear on main.
+          rm -rf target/src
           tar -xzf deploy-files.tgz -C target
 
       - name: Commit and push
@@ -144,28 +100,7 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- \
-            app.py \
-            src/__init__.py \
-            src/constants.py \
-            src/data.py \
-            src/calcs.py \
-            src/visuals.py \
-            src/utils.py \
-            md_files/intro.md \
-            md_files/about.md \
-            data/daioe_scb_years_processed.parquet \
-            data/svenska_titlar.csv \
-            data/sok_nyckelord.csv \
-            Dockerfile \
-            .dockerignore \
-            pyproject.toml \
-            uv.lock \
-            .python-version
-
-          if [ -f "README.md" ]; then
-            git add README.md
-          fi
+          git add -- ${DEPLOY_PATHS}
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
