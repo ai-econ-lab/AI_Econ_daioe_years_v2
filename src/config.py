@@ -23,6 +23,11 @@ SSYK12_MIN_YEAR: int = 2014
 SSYK4_CODE_LEN: int = 4
 QUINTILE_BOUNDS: tuple[int, int, int, int] = (20, 40, 60, 80)
 
+# SCB reports ages 16-64 before 2023 and 16-69 from 2023. Earlier zeros in
+# the oldest band mean "not reported", not "nobody employed".
+OLDEST_AGE_BAND: str = "065-69"
+OLDEST_AGE_BAND_FIRST_YEAR: int = 2023
+
 AGE_MAP: dict[str, str] = {
     "16-24": "Early Career 1 (16-24)",
     "25-29": "Early Career 2 (25-29)",

@@ -2,7 +2,12 @@
 
 import polars as pl
 
-from src.config import AGE_MAP, SSYK4_CODE_LEN
+from src.config import (
+    AGE_MAP,
+    OLDEST_AGE_BAND,
+    OLDEST_AGE_BAND_FIRST_YEAR,
+    SSYK4_CODE_LEN,
+)
 
 
 def build_scb_ssyk4(scb_lf: pl.LazyFrame) -> pl.LazyFrame:
@@ -55,10 +60,10 @@ def compute_changes(final_lf: pl.LazyFrame) -> pl.LazyFrame:
     Groups by (level, ssyk_code, age, sex) and uses window shifts over the
     sorted year series to derive changes relative to prior years.
 
-    Zero prior-year counts are replaced with null before dividing to avoid
-    ``inf`` in the percent change columns — a group going from 0 → N has no
-    meaningful percentage baseline, so null is more honest than infinity, which
-    would otherwise propagate silently into downstream aggregations and plots.
+    When the prior count is zero, the absolute change is kept but the percent
+    change is null, because growth from zero has no meaningful percentage.
+    Both are null for ages 65-69 when the prior year is before 2023, since
+    SCB did not report that band then and its zeros are not real counts.
 
     Parameters
     ----------
@@ -75,23 +80,23 @@ def compute_changes(final_lf: pl.LazyFrame) -> pl.LazyFrame:
 
     """
     keys = ["level", "ssyk_code", "age", "sex"]
+    count = pl.col("emp_count")
+
+    changes = []
+    for lag in (1, 3, 5):
+        reported = (pl.col("age") != OLDEST_AGE_BAND) | (
+            pl.col("year") - lag >= OLDEST_AGE_BAND_FIRST_YEAR
+        )
+        prior = pl.when(reported).then(count.shift(lag).over(keys))
+        changes += [
+            (count - prior).alias(f"chg_{lag}y"),
+            ((count / prior.replace(0, None) - 1) * 100).alias(f"pct_chg_{lag}y"),
+        ]
+
     return (
         final_lf.group_by([*keys, "year"])
         .agg(pl.col("count").sum().alias("emp_count"))
         .sort([*keys, "year"])
-        .with_columns(
-            # Guard: replace zero prior-year counts with null before dividing.
-            pl.col("emp_count").shift(1).over(keys).replace(0, None).alias("_prev1"),
-            pl.col("emp_count").shift(3).over(keys).replace(0, None).alias("_prev3"),
-            pl.col("emp_count").shift(5).over(keys).replace(0, None).alias("_prev5"),
-        )
-        .with_columns(
-            (pl.col("emp_count") - pl.col("_prev1")).alias("chg_1y"),
-            (pl.col("emp_count") - pl.col("_prev3")).alias("chg_3y"),
-            (pl.col("emp_count") - pl.col("_prev5")).alias("chg_5y"),
-            ((pl.col("emp_count") / pl.col("_prev1") - 1) * 100).alias("pct_chg_1y"),
-            ((pl.col("emp_count") / pl.col("_prev3") - 1) * 100).alias("pct_chg_3y"),
-            ((pl.col("emp_count") / pl.col("_prev5") - 1) * 100).alias("pct_chg_5y"),
-        )
-        .drop("emp_count", "_prev1", "_prev3", "_prev5")
+        .with_columns(changes)
+        .drop("emp_count")
     )
