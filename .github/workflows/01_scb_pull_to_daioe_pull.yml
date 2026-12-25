@@ -62,12 +62,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Run data scripts
-        run: |
-          set -euo pipefail
-          uv run python scripts/pull.py
-          uv run python scripts/merge.py
-          uv run python scripts/aggregate.py
+      - name: Run SCB pipeline
+        run: uv run python main.py
 
       - name: Publish to release
         env:

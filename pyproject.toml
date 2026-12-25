@@ -5,9 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "icecream>=2.1.10",
-    "matplotlib>=3.10.8",
-    "pathlib>=1.0.1",
     "polars>=1.38.0",
     "pyscbwrapper>=0.1.2",
 ]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
