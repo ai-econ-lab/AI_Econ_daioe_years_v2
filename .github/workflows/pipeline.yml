@@ -75,7 +75,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [ -n "$(gh release list --limit 1 --json tagName -q '.[].tagName')" ]; then
+          # On its own line, so the run stops if GitHub cannot list the releases.
+          newest=$(gh release list --limit 1 --json tagName -q '.[].tagName')
+          if [ -n "${newest}" ]; then
             gh release download --pattern "${DATASET}" --dir previous
             changes=$(uv run --frozen python - "data/${DATASET}" "previous/${DATASET}" <<'EOF'
           import sys
