@@ -18,6 +18,7 @@ This dashboard brings together yearly employment statistics from Statistics Swed
 - **Time range**: {YEAR_MIN} to {YEAR_MAX}, updated annually
 - **Ages**: 16 to 64 in the charts and tables; the Download tab also has ages 65 to 69
 - **Employment unit**: absolute headcount (e.g. 150,000 = 150,000 people)
+- **Who is counted**: employees with a known occupation. Sole traders are not included (about 148,000 people aged 16 to 64 in 2024)
 
 ---
 
@@ -52,8 +53,9 @@ Employment is broken down by seven age bands: Early Career 1 (16-24), Early Care
 
 ### Caveats
 
-- **Ages 65 to 69**: SCB reports this age band only from 2023. The charts and tables leave it out so that all years are comparable. In the Download tab it is part of Senior (50+), so totals for that group are not comparable between 2022 and 2023.
-- **Break in 2023**: from 2023, SCB estimates the occupation of people whose occupation was missing. The group without a known occupation fell from about 258,000 people in 2022 to 27,000 in 2023. Much of the growth between those two years therefore reflects better coverage, not new jobs. This also affects 3-year and 5-year changes that span 2023.
+- **Ages 65 to 69**: SCB reports this age band only from 2023. The charts and tables leave it out so that all years cover the same ages. In the Download tab it is part of Senior (50+), so totals for that group are not comparable between 2022 and 2023.
+- **Break in 2023**: from 2023, SCB estimates the occupation of people whose occupation was missing. The group without a known occupation fell from about 258,000 people in 2022 to 27,000 in 2023. Most of the growth between those two years therefore reflects better coverage, not new jobs: for ages 16 to 64, the total in this dashboard grows by 5.6%, but only by 0.5% when people without a known occupation are counted in both years. This also affects 3-year and 5-year changes that span 2023.
+- **Break in 2019**: SCB changed the source and method it uses to decide who is employed, and advises against comparing 2019 with earlier years. This also affects 3-year and 5-year changes that span 2019.
 - **Change of source in 2020**: SCB moved from one employment register (RAMS) to another (BAS), which may affect comparisons across that year.
 - **AI scores after {LAST_AI_YEAR}**: {LAST_AI_YEAR} is the last year with DAIOE scores. Later years repeat the {LAST_AI_YEAR} scores.
 - **Occupations without AI scores**: a few occupations, such as Legislators, have no DAIOE score. The charts say so instead of showing zero.
