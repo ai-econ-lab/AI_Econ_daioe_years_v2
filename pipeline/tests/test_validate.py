@@ -6,8 +6,10 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from validate import check_structure, check_values, main
-from validate_previous import check_against_previous
+from checks.previous import check_against_previous
+from checks.structure import check_structure
+from checks.values import check_values
+from validate import main
 
 # The app's data folder in the repository root.
 DATA_DIR: Path = Path(__file__).resolve().parents[2] / "data"
