@@ -1,10 +1,10 @@
-"""Tests for src.sources."""
+"""Tests for daioe.sources."""
 
 from pathlib import Path
 
 import polars as pl
 
-from src.sources import load_sources, remove_military
+from daioe.sources import load_sources, remove_military
 
 
 def test_load_sources_reads_both_parquets(tmp_path: Path) -> None:

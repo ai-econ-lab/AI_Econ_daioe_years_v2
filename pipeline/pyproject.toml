@@ -1,16 +1,16 @@
 [project]
-name = "ssyk4-scb-data"
+name = "daioe-years-pipeline"
 version = "0.1.0"
-description = "Pulls yearly employment by occupation from Statistics Sweden (SCB)"
+description = "Builds the app's dataset from SCB employment and DAIOE AI exposure scores"
 requires-python = ">=3.14"
 dependencies = [
-    "polars>=1.38.0",
+    "polars>=1.38.1",
     "pyscbwrapper>=0.1.2",
 ]
 
 [dependency-groups]
 dev = ["pytest>=9.2.0"]
-# For the walkthrough: uv run --group notebook jupyter lab
+# For the walkthroughs: uv run --group notebook jupyter lab
 notebook = ["jupyter>=1.1.1"]
 
 [tool.pytest.ini_options]
@@ -18,4 +18,4 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-extend = "../../pyproject.toml"
+extend = "../pyproject.toml"

@@ -1,10 +1,10 @@
-"""Tests for src.employment."""
+"""Tests for daioe.employment."""
 
 import polars as pl
 import pytest
 
-from src.config import AGE_MAP
-from src.employment import (
+from daioe.config import AGE_MAP
+from daioe.employment import (
     add_age_groups,
     build_scb_ssyk4,
     compute_changes,

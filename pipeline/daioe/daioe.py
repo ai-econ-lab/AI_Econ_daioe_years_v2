@@ -3,8 +3,8 @@
 import polars as pl
 import polars.selectors as cs
 
-from src.config import SSYK12_MIN_YEAR
-from src.log import log
+from common import log
+from daioe.config import SSYK12_MIN_YEAR
 
 
 def derive_ssyk_levels(daioe_lf: pl.LazyFrame) -> pl.LazyFrame:

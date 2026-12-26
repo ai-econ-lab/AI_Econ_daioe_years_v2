@@ -37,17 +37,11 @@ jobs:
           ref: main
       - uses: astral-sh/setup-uv@v7
 
-      - name: Pull the SCB employment data
-        working-directory: pipeline/scb
-        run: |
-          uv run --frozen pytest
-          uv run --frozen python main.py
+      - name: Test the pipeline
+        run: uv run --directory pipeline --frozen pytest
 
-      - name: Add the DAIOE scores
-        working-directory: pipeline/daioe
-        run: |
-          uv run --frozen pytest
-          uv run --frozen python main.py
+      - name: Pull the SCB employment data and add the DAIOE scores
+        run: uv run --directory pipeline --frozen python main.py
 
       # Gate: if the dataset or the app's tests fail, the job stops before
       # anything is committed, released or deployed.
@@ -60,10 +54,12 @@ jobs:
           if [ "${ACCEPT_REVISIONS}" = "true" ]; then
             options+=(--accept-revisions)
           fi
-          uv run --frozen python pipeline/validate.py \
-            "pipeline/daioe/data/${DATASET}" --previous "data/${DATASET}" \
+          # Paths are relative to pipeline/, where the check runs.
+          uv run --directory pipeline --frozen python validate.py \
+            "data/${DATASET}" --previous "../data/${DATASET}" \
             "${options[@]}"
-          cp "pipeline/daioe/data/${DATASET}" data/
+          cp "pipeline/data/${DATASET}" data/
+          uv run --directory pipeline --frozen pytest tests/test_validate.py
           uv run --frozen pytest
 
       - name: Commit the dataset if it changed

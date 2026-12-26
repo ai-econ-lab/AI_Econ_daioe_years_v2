@@ -1,10 +1,10 @@
-"""Tests for src.output."""
+"""Tests for daioe.output."""
 
 import polars as pl
 import pytest
 
-from src.employment import compute_changes
-from src.output import build_final_merge, build_processed
+from daioe.employment import compute_changes
+from daioe.output import build_final_merge, build_processed
 
 
 @pytest.fixture

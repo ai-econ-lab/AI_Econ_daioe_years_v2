@@ -4,7 +4,7 @@ from pathlib import Path
 
 import polars as pl
 
-from src.config import OUTPUT_SORT, SSYK_DIGITS
+from scb.config import OUTPUT_SORT, SSYK_DIGITS
 
 
 def aggregate_levels(merged: pl.DataFrame) -> pl.DataFrame:
