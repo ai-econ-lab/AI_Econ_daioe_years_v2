@@ -8,6 +8,8 @@ from checks import CARRIED_FORWARD, EXAMPLES, KEY, REQUIRED
 # Largest relative change in the employment of an SSYK3 group, in a year already
 # deployed, that passes without a person accepting it.
 MAX_REVISION = 0.10
+# Smaller groups are not checked: a few people already make a large percentage.
+MIN_REVISION_EMPLOYMENT = 200
 
 
 def check_scores(df: pl.DataFrame, previous: pl.DataFrame) -> list[str]:
@@ -51,7 +53,7 @@ def check_scores(df: pl.DataFrame, previous: pl.DataFrame) -> list[str]:
 
 
 def check_revisions(df: pl.DataFrame, previous: pl.DataFrame) -> list[str]:
-    """Check that employment in the deployed years has not changed a lot."""
+    """Check that larger groups' employment has not changed a lot in deployed years."""
     deployed, new = (
         data.filter(pl.col("level") == "SSYK3")
         .group_by("year", "ssyk_code")
@@ -59,7 +61,7 @@ def check_revisions(df: pl.DataFrame, previous: pl.DataFrame) -> list[str]:
         for data in (previous, df)
     )
     revised = (
-        deployed.filter(pl.col("count") > 0)
+        deployed.filter(pl.col("count") >= MIN_REVISION_EMPLOYMENT)
         .join(new, on=["year", "ssyk_code"], suffix="_new")
         .with_columns(
             ((pl.col("count_new") - pl.col("count")) / pl.col("count")).alias("change")

@@ -13,7 +13,7 @@ on:
       accept_revisions:
         description: >-
           Accept revised employment: publish even if SCB changed an SSYK3 group
-          by more than 10% in a year already published
+          of at least 200 people by more than 10% in a year already published
         type: boolean
         default: false
 
