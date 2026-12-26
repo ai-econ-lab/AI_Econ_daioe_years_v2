@@ -4,7 +4,8 @@ import polars as pl
 
 from src.log import log
 
-ID_COLS: list[str] = ["code", "occupation", "age", "year", "sex"]
+# Without the occupation name, because SCB may reword it between tables.
+ID_COLS: list[str] = ["code", "age", "year", "sex"]
 
 
 def merge_tables(tables: list[pl.DataFrame]) -> pl.DataFrame:
@@ -19,7 +20,8 @@ def merge_tables(tables: list[pl.DataFrame]) -> pl.DataFrame:
     Returns
     -------
     pl.DataFrame
-        One row per occupation, age band, year and sex, sorted by those columns.
+        One row per occupation code, age band, year and sex, sorted by those
+        columns. ``occupation`` comes from the same table as the count.
 
     """
     stacked = pl.concat(

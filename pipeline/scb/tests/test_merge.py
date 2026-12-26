@@ -37,3 +37,13 @@ def test_merge_keeps_every_year_of_separate_tables() -> None:
     out = merge_tables([table({2016: 3}), table({2014: 1, 2015: 2})])
 
     assert out["year"].to_list() == [2014, 2015, 2016]
+
+
+def test_merge_ignores_a_reworded_occupation_name() -> None:
+    """One code with two wordings is one occupation, with the newest value."""
+    newest = table({2020: 99}).with_columns(occupation=pl.lit("System analysts"))
+    older = table({2020: 100})
+
+    out = merge_tables([newest, older])
+
+    assert out.select("occupation", "count").rows() == [("System analysts", 99)]

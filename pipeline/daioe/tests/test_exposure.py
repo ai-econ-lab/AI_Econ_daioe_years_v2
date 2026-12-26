@@ -38,6 +38,17 @@ def test_merge_daioe_scb_keeps_occupations_without_employment() -> None:
     assert out["total_count"].to_list() == [10, None]
 
 
+def test_merge_daioe_scb_rejects_a_repeated_occupation() -> None:
+    """A repeated DAIOE code would count its employment twice, so it is an error."""
+    daioe_lf = pl.LazyFrame({"year": [2014, 2014], "code_4": ["2511", "2511"]})
+    scb_lf = pl.LazyFrame(
+        {"year": [2014], "ssyk_code": ["2511"], "total_count": [10]},
+    )
+
+    with pytest.raises(pl.exceptions.ComputeError, match="1:1"):
+        merge_daioe_scb(daioe_lf, scb_lf).collect()
+
+
 def test_aggregate_computes_simple_and_weighted_means() -> None:
     """The weighted mean follows employment; the simple mean ignores it."""
     lf = scored(["2511", "2512"], [1.0, 3.0], [30, 10])
