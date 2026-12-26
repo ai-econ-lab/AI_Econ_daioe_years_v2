@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from src.config import QUINTILE_BOUNDS
+from daioe.config import QUINTILE_BOUNDS
 
 
 def merge_daioe_scb(

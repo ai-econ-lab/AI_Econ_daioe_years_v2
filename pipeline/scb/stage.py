@@ -4,16 +4,13 @@ SCB Employment Pipeline.
 Downloads yearly employment by occupation, age and sex from Statistics Sweden
 (SCB), merges the overlapping SSYK 2012 tables into one series, adds it up to
 all four SSYK levels, and writes the parquet used by pipeline/daioe.
-
-Run
----
-    uv run python main.py
 """
 
 from datetime import UTC, datetime
 
-from src.aggregate import add_names, aggregate_levels, load_names
-from src.config import (
+from common import log
+from scb.aggregate import add_names, aggregate_levels, load_names
+from scb.config import (
     NAMES_PATH,
     OUTPUT_PATH,
     PROCESSED_DIR,
@@ -21,12 +18,11 @@ from src.config import (
     SSYK12_TABLES,
     SSYK96_TABLES,
 )
-from src.log import log
-from src.merge import merge_tables
-from src.pull import pull_optional_tables, pull_tables
+from scb.merge import merge_tables
+from scb.pull import pull_optional_tables, pull_tables
 
 
-def main() -> None:
+def run_scb() -> None:
     """Run the SCB employment pipeline end to end."""
     start = datetime.now(tz=UTC)
     log("=== SCB Employment Pipeline ===")
@@ -44,7 +40,3 @@ def main() -> None:
     log(f"Saved: {OUTPUT_PATH} ({final.height:,} rows)")
 
     log(f"Pipeline complete in {datetime.now(tz=UTC) - start}")
-
-
-if __name__ == "__main__":
-    main()

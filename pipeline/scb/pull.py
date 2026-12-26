@@ -6,8 +6,8 @@ from typing import Any
 import polars as pl
 from pyscbwrapper import SCB
 
-from src.config import RAW_SORT, UNIDENTIFIED_CODE, TableSpec
-from src.log import log
+from common import log
+from scb.config import RAW_SORT, UNIDENTIFIED_CODE, TableSpec
 
 # What a failed download can raise: network errors (requests uses OSError),
 # replies that are not JSON or have an unexpected shape, and polars errors.

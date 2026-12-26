@@ -1,9 +1,9 @@
-"""Tests for src.daioe."""
+"""Tests for daioe.daioe."""
 
 import polars as pl
 from polars.testing import assert_frame_equal
 
-from src.daioe import (
+from daioe.daioe import (
     derive_ssyk_levels,
     extend_daioe_years,
     flag_carried_forward,

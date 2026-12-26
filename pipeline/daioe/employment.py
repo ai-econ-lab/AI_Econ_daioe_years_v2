@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from src.config import (
+from daioe.config import (
     AGE_MAP,
     OLDEST_AGE_BAND,
     OLDEST_AGE_BAND_FIRST_YEAR,

@@ -6,13 +6,11 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from pipeline.validate import (
-    check_against_previous,
-    check_structure,
-    check_values,
-    main,
-)
-from src.data import DATA_DIR
+from validate import check_structure, check_values, main
+from validate_previous import check_against_previous
+
+# The app's data folder in the repository root.
+DATA_DIR: Path = Path(__file__).resolve().parents[2] / "data"
 
 
 @pytest.fixture(scope="module")

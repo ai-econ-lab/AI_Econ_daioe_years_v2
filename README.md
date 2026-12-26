@@ -31,18 +31,16 @@ The project uses [uv](https://docs.astral.sh/uv/).
 # Run the app
 uv run shiny run app.py --reload
 
-# Run the tests: the app, then the two pipeline stages
+# Run the tests: the app, then the pipeline
 uv run pytest
-uv run --directory pipeline/scb pytest
-uv run --directory pipeline/daioe pytest
+uv run --directory pipeline pytest
 
 # Lint and format
 uv tool run ruff check .
 uv tool run ruff format .
 
-# Rebuild the dataset, saved in pipeline/daioe/data/
-uv run --directory pipeline/scb python main.py
-uv run --directory pipeline/daioe python main.py
+# Rebuild the dataset, saved in pipeline/data/
+uv run --directory pipeline python main.py
 ```
 
 ## How the repository is set up
@@ -97,9 +95,10 @@ Grey boxes are data and code, white boxes are steps, and purple boxes are what u
 | --- | --- |
 | `app.py`, `src/`, `md_files/` | The Shiny app and its texts |
 | `data/` | The dataset the app reads, updated automatically |
-| `pipeline/scb/` | Downloads employment from the SCB API |
-| `pipeline/daioe/` | Adds the AI exposure scores and employment changes |
+| `pipeline/` | A separate uv project that builds the dataset; `main.py` runs both stages |
+| `pipeline/scb/` | First stage: downloads employment from the SCB API |
+| `pipeline/daioe/` | Second stage: adds the AI exposure scores and employment changes |
 | `pipeline/validate.py` | Checks a new dataset has to pass |
-| `tests/` | Tests for the app and the dataset checks |
+| `tests/`, `pipeline/tests/` | Tests for the app and for the pipeline |
 
 Developed by the [AI-Econ Lab](https://ai-econlab.com).

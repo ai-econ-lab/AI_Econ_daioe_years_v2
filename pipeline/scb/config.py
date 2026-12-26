@@ -2,12 +2,13 @@
 
 from pathlib import Path
 
-ROOT: Path = Path(__file__).resolve().parent.parent
-RAW_DIR: Path = ROOT / "data" / "raw"
-PROCESSED_DIR: Path = ROOT / "data" / "processed"
+from common import DATA_DIR, SCB_PARQUET
 
-NAMES_PATH: Path = ROOT / "structure_ssyk12.csv"
-OUTPUT_PATH: Path = PROCESSED_DIR / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
+RAW_DIR: Path = DATA_DIR / "raw"
+OUTPUT_PATH: Path = SCB_PARQUET
+PROCESSED_DIR: Path = OUTPUT_PATH.parent
+
+NAMES_PATH: Path = Path(__file__).resolve().parent / "structure_ssyk12.csv"
 
 # Language and folder path of a table in SCB's database.
 TableSpec = tuple[str, str, str, str, str]

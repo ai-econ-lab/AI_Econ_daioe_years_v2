@@ -1,10 +1,10 @@
-"""Tests for src.aggregate."""
+"""Tests for scb.aggregate."""
 
 import polars as pl
 import pytest
 
-from src.aggregate import add_names, aggregate_levels, load_names
-from src.config import NAMES_PATH
+from scb.aggregate import add_names, aggregate_levels, load_names
+from scb.config import NAMES_PATH
 
 
 @pytest.fixture

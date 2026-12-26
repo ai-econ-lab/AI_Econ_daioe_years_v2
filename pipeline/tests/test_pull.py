@@ -1,13 +1,13 @@
-"""Tests for src.pull, using a stand-in for the SCB API."""
+"""Tests for scb.pull, using a stand-in for the SCB API."""
 
 from typing import Any
 
 import polars as pl
 import pytest
 
-from src import pull
-from src.config import TableSpec
-from src.pull import fetch_table, find_key, pull_tables
+from scb import pull
+from scb.config import TableSpec
+from scb.pull import fetch_table, find_key, pull_tables
 
 SPEC: TableSpec = ("en", "AM", "AM0208", "AM0208E", "TABLE")
 

@@ -9,7 +9,7 @@ wheels/
 .ruff_cache
 
 # Pipeline output; the app's dataset in data/ is tracked
-pipeline/*/data/
+pipeline/data/
 
 # Virtual environments
 .venv

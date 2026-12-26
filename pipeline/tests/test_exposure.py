@@ -1,9 +1,9 @@
-"""Tests for src.exposure."""
+"""Tests for daioe.exposure."""
 
 import polars as pl
 import pytest
 
-from src.exposure import (
+from daioe.exposure import (
     add_exposure_levels,
     aggregate_daioe_level,
     build_all_levels,

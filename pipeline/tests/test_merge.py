@@ -1,8 +1,8 @@
-"""Tests for src.merge."""
+"""Tests for scb.merge."""
 
 import polars as pl
 
-from src.merge import merge_tables
+from scb.merge import merge_tables
 
 
 def table(counts: dict[int, int]) -> pl.DataFrame:

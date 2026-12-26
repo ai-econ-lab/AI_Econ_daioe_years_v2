@@ -5,33 +5,29 @@ Reads the SCB aggregated parquet written by pipeline/scb,
 loads the DAIOE exposure index, derives SSYK hierarchy levels, computes
 employment-weighted aggregates and percentile ranks, builds 1/3/5-year
 employment changes, and writes the final processed parquet.
-
-Run
----
-    uv run python main.py
 """
 
 from datetime import UTC, datetime
 
-from src.config import DAIOE_SOURCE, OUTPUT_PATH, SCB_SOURCE
-from src.daioe import (
+from common import log
+from daioe.config import DAIOE_SOURCE, OUTPUT_PATH, SCB_SOURCE
+from daioe.daioe import (
     derive_ssyk_levels,
     extend_daioe_years,
     flag_carried_forward,
 )
-from src.employment import (
+from daioe.employment import (
     add_age_groups,
     build_scb_ssyk4,
     compute_changes,
     drop_unreported_ages,
 )
-from src.exposure import add_exposure_levels, build_all_levels, merge_daioe_scb
-from src.log import log
-from src.output import build_final_merge, build_processed
-from src.sources import load_sources, remove_military
+from daioe.exposure import add_exposure_levels, build_all_levels, merge_daioe_scb
+from daioe.output import build_final_merge, build_processed
+from daioe.sources import load_sources, remove_military
 
 
-def main() -> None:
+def run_daioe() -> None:
     """Run the DAIOE processing pipeline end to end."""
     start = datetime.now(tz=UTC)
 
@@ -67,7 +63,3 @@ def main() -> None:
 
     duration = datetime.now(tz=UTC) - start
     log(f"Pipeline complete in {duration}")
-
-
-if __name__ == "__main__":
-    main()

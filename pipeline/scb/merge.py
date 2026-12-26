@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from src.log import log
+from common import log
 
 # Without the occupation name, because SCB may reword it between tables.
 ID_COLS: list[str] = ["code", "age", "year", "sex"]
