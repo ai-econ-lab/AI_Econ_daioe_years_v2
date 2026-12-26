@@ -7,7 +7,6 @@ on:
     branches: [main]
     paths:
       - "pipeline/**"
-      - scripts/validate.py
       - .github/workflows/pipeline.yml
   workflow_dispatch:
 
@@ -47,7 +46,7 @@ jobs:
       # anything is committed, released or deployed.
       - name: Check the dataset, and the app with it
         run: |
-          uv run --frozen python scripts/validate.py \
+          uv run --frozen python pipeline/validate.py \
             "pipeline/daioe/data/${DATASET}" --previous "data/${DATASET}"
           cp "pipeline/daioe/data/${DATASET}" data/
           uv run --frozen pytest
@@ -75,7 +74,7 @@ jobs:
           set -euo pipefail
           mkdir -p previous
           gh release download dataset-latest --repo "${GITHUB_REPOSITORY}" \
-            -p 'daioe_scb_years_processed.parquet' -D previous --clobber || \
+            -p "${DATASET}" -D previous --clobber || \
             echo "No previous dataset release yet; a dated snapshot will be created."
 
       - name: Publish the dataset-latest release
@@ -88,7 +87,7 @@ jobs:
               --target main \
               --title "AI-SCB Years - dataset (latest)" \
               --notes "Latest published dataset."
-          gh release upload dataset-latest data/daioe_scb_years_processed.parquet \
+          gh release upload dataset-latest "data/${DATASET}" \
             --repo "${GITHUB_REPOSITORY}" --clobber
 
       # dataset-latest cannot be cited as a fixed version. When the published
@@ -105,8 +104,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          new_file=data/daioe_scb_years_processed.parquet
-          old_file=previous/daioe_scb_years_processed.parquet
+          new_file="data/${DATASET}"
+          old_file="previous/${DATASET}"
           unchanged=false
           if [ -f "${old_file}" ] && uv run --no-project --with polars python -c '
           import sys

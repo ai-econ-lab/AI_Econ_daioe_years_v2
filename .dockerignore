@@ -1,12 +1,14 @@
-# Virtual environment large, rebuilt inside the image
-.venv/
+# Virtual environments large, rebuilt inside the image
+**/.venv/
 
 # Python cache
-__pycache__/
-*.pyc
-*.pyo
+**/__pycache__/
+**/*.py[co]
 
 # Git
 .git/
 .gitignore
 
+# Not part of the app
+pipeline/
+tests/

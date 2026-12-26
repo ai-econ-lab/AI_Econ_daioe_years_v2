@@ -3,7 +3,7 @@
 import polars as pl
 import pytest
 
-from scripts.validate import check_against_previous, check_structure
+from pipeline.validate import check_against_previous, check_structure
 from src.data import DATA_DIR
 
 

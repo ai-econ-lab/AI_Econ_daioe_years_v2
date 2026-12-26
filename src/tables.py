@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from shiny import ui
 
+from .brand import BODY_FONT
 from .constants import METRICS
 from .export import strip_icon
 
@@ -59,7 +60,7 @@ def as_great_table_html(df: pd.DataFrame) -> ui.TagChild:
         GT(df)
         .opt_row_striping()
         .tab_options(
-            table_font_names=["Nunito Sans", "Arial", "sans-serif"],
+            table_font_names=[name.strip(' "') for name in BODY_FONT.split(",")],
             table_width="100%",
         )
         .opt_stylize(style=2, color="blue")

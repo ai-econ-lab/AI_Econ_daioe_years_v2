@@ -7,7 +7,6 @@ RAW_DIR: Path = ROOT / "data" / "raw"
 PROCESSED_DIR: Path = ROOT / "data" / "processed"
 
 NAMES_PATH: Path = ROOT / "structure_ssyk12.csv"
-COMBINED_PATH: Path = PROCESSED_DIR / "ssyk12_combined_cleaned.parquet"
 OUTPUT_PATH: Path = PROCESSED_DIR / "ssyk12_aggregated_ssyk4_to_ssyk1.parquet"
 
 # Language and folder path of a table in SCB's database.

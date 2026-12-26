@@ -16,5 +16,3 @@ pipeline/*/data/
 .vscode
 .claude
 CLAUDE.md
-.antigravitycli
-snowflake.log

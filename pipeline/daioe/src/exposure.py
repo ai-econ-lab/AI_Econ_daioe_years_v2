@@ -40,49 +40,32 @@ def aggregate_daioe_level(
     lf: pl.LazyFrame,
     code_col: str,
     level_label: str,
-    *,
-    weight_col: str = "total_count",
-    prefix: str = "daioe_",
-    add_percentiles: bool = True,
-    pct_scale: int = 100,
-    descending: bool = False,
 ) -> pl.LazyFrame:
     """
-    Aggregate DAIOE exposure scores to one SSYK level with optional within-year percentile ranks.
+    Aggregate DAIOE exposure scores to one SSYK level with within-year percentile ranks.
 
     For each (year, ssyk_code) group, computes both a simple mean and an
-    employment-weighted mean for every DAIOE metric column. When
-    ``add_percentiles=True``, appends within-year percentile ranks (0-100)
-    for every avg and wavg column.
+    employment-weighted mean for every DAIOE metric column, then appends
+    within-year percentile ranks (0-100) for every avg and wavg column.
 
     Parameters
     ----------
     lf : pl.LazyFrame
-        Input frame containing DAIOE metric columns, a weight column, and ``year``.
+        Input frame containing ``daioe_*`` columns, ``total_count``, and ``year``.
     code_col : str
         Column to group by as the SSYK code (e.g. ``"code_4"``).
     level_label : str
         Value written to the ``level`` column (e.g. ``"SSYK4"``).
-    weight_col : str
-        Column used as the employment weight. Defaults to ``"total_count"``.
-    prefix : str
-        Column name prefix used to identify DAIOE metric columns.
-    add_percentiles : bool
-        Whether to append within-year percentile rank columns.
-    pct_scale : int
-        Scale factor for percentile output (100 -> 0-100 range).
-    descending : bool
-        If True, higher raw values receive lower percentile ranks.
 
     Returns
     -------
     pl.LazyFrame
         Aggregated frame with ``level``, ``ssyk_code``, ``year``, ``weight_sum``,
-        ``*_avg``, ``*_wavg``, and optionally ``pctl_*`` columns.
+        ``*_avg``, ``*_wavg``, and ``pctl_*`` columns.
 
     """
-    daioe_cols = [c for c in lf.collect_schema().names() if c.startswith(prefix)]
-    w = pl.col(weight_col)
+    daioe_cols = [c for c in lf.collect_schema().names() if c.startswith("daioe_")]
+    w = pl.col("total_count")
 
     # The weight in the denominator only counts occupations that have a
     # score, otherwise a group with an unscored occupation is biased low.
@@ -111,27 +94,22 @@ def aggregate_daioe_level(
         # runs is possible in principle. Rounding here, before ranking, means
         # a spurious ULP difference can no longer flip which side of a
         # quintile boundary a Level_Exposure bin lands on.
-        .with_columns(pl.col(f"^{prefix}.*_(avg|wavg)$").round(10))
+        .with_columns(pl.col("^daioe_.*_(avg|wavg)$").round(10))
     )
 
-    if not add_percentiles:
-        return out
-
     group_keys = ["year", "level"]
-    metric_cols = pl.col(f"^{prefix}.*_(avg|wavg)$")
+    metric_cols = pl.col("^daioe_.*_(avg|wavg)$")
     # count() and rank() both skip nulls, so a missing score gets a null
     # percentile instead of being ranked as the most exposed occupation.
     n_expr = metric_cols.count().over(group_keys)
-    rank_expr = metric_cols.rank(method="average", descending=descending).over(
-        group_keys,
-    )
+    rank_expr = metric_cols.rank(method="average").over(group_keys)
 
     return out.with_columns(
         (
             pl.when(n_expr > 1)
             .then((rank_expr - 1) / (n_expr - 1))
             .otherwise(pl.when(rank_expr.is_not_null()).then(0.0))
-            * pct_scale
+            * 100
         ).name.prefix("pctl_"),
     )
 

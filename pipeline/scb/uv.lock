@@ -1459,8 +1459,10 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "jupyter" },
     { name = "pytest" },
+]
+notebook = [
+    { name = "jupyter" },
 ]
 
 [package.metadata]
@@ -1470,10 +1472,8 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "jupyter", specifier = ">=1.1.1" },
-    { name = "pytest", specifier = ">=9.2.0" },
-]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+notebook = [{ name = "jupyter", specifier = ">=1.1.1" }]
 
 [[package]]
 name = "stack-data"

@@ -87,6 +87,7 @@ src/
   tabs/                                   # One module per tab
   components.py                           # Chart card and employment boxes
   data.py                                 # Dataset, input choices, markdown loading
+  brand.py                                # Fonts and colors from _brand.yml
   constants.py                            # AI metrics, labels, age groups
   calcs.py                                # Polars queries (no UI)
   charts.py                               # Chart style and employment line charts
@@ -96,11 +97,10 @@ src/
 tests/                                    # Tests for the app and the dataset checks
 data/
   daioe_scb_years_processed.parquet       # The app's dataset (updated by CI)
-scripts/
-  validate.py                             # Checks a new dataset has to pass
 pipeline/                                 # Builds the dataset; each stage has its own packages
   scb/                                    # Yearly employment from the SCB API
   daioe/                                  # Adds the AI exposure scores and changes
+  validate.py                             # Checks a new dataset has to pass
 md_files/
   intro.md                                # Sidebar intro text
   about.md                                # About tab content
@@ -116,7 +116,7 @@ graph LR
 
 | Workflow | Runs | What it does |
 | --- | --- | --- |
-| `pipeline.yml` | Daily, by hand, or when the pipeline changes on `main` | Pulls the SCB data, adds the DAIOE scores, checks the dataset with `scripts/validate.py` and the app's tests, commits it if it changed, publishes the dataset releases and deploys |
+| `pipeline.yml` | Daily, by hand, or when the pipeline changes on `main` | Pulls the SCB data, adds the DAIOE scores, checks the dataset with `pipeline/validate.py` and the app's tests, commits it if it changed, publishes the dataset releases and deploys |
 | `tests.yml` | On pull requests and before every deployment | Runs the tests of the app and both pipeline stages |
 | `sync_to_hub.yml` | On every push to `main`, and after `pipeline.yml` | Runs the tests, then syncs the app to the Hugging Face Space, which rebuilds it |
 | `sync_brand.yml` | Daily | Copies the colors and logo from `ai-econ-lab/brand` |

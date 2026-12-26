@@ -6,8 +6,8 @@ runs it before the new dataset replaces the one in data/. Exits non-zero listing
 every failed check.
 
 Usage:
-    python scripts/validate.py data/daioe_scb_years_processed.parquet
-    python scripts/validate.py NEW.parquet --previous DEPLOYED.parquet
+    python pipeline/validate.py data/daioe_scb_years_processed.parquet
+    python pipeline/validate.py NEW.parquet --previous DEPLOYED.parquet
 """
 
 import argparse
