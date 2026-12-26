@@ -12,6 +12,7 @@ name = "ai-econ-daioe-years-v2"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "brand-yml" },
     { name = "faicons" },
     { name = "great-tables" },
     { name = "kaleido" },
@@ -31,6 +32,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "brand-yml", specifier = ">=0.2.0" },
     { name = "faicons", specifier = ">=0.2.2" },
     { name = "great-tables", specifier = ">=0.21.0" },
     { name = "kaleido", specifier = ">=1.0.0" },

@@ -4,15 +4,16 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-# Colors and fonts from _brand.yml.
+from .brand import BODY_FONT, HEADING_COLOR, HEADING_FONT, TEXT_COLOR
+
 TRANSPARENT = "rgba(0,0,0,0)"
 GRID_COLOR = "#E5E5E5"
 BASE_LAYOUT: dict = {
     "paper_bgcolor": TRANSPARENT,
     "plot_bgcolor": TRANSPARENT,
-    "font": {"family": "Nunito Sans", "color": "#161d2b", "size": 13},
-    "title_font": {"family": "Montserrat", "color": "#232b65", "size": 15},
-    "hoverlabel": {"font": {"family": "Nunito Sans", "size": 12}},
+    "font": {"family": BODY_FONT, "color": TEXT_COLOR, "size": 13},
+    "title_font": {"family": HEADING_FONT, "color": HEADING_COLOR, "size": 15},
+    "hoverlabel": {"font": {"family": BODY_FONT, "size": 12}},
     "margin": {"l": 20, "r": 20, "t": 45, "b": 20},
 }
 

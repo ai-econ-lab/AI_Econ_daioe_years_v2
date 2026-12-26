@@ -14,7 +14,6 @@ from datetime import UTC, datetime
 
 from src.aggregate import add_names, aggregate_levels, load_names
 from src.config import (
-    COMBINED_PATH,
     NAMES_PATH,
     OUTPUT_PATH,
     PROCESSED_DIR,
@@ -38,10 +37,9 @@ def main() -> None:
         table.write_parquet(RAW_DIR / f"{name}.parquet")
 
     merged = merge_tables([raw[name] for name in SSYK12_TABLES])
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    merged.write_parquet(COMBINED_PATH)
 
     final = add_names(aggregate_levels(merged), load_names(NAMES_PATH))
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     final.write_parquet(OUTPUT_PATH)
     log(f"Saved: {OUTPUT_PATH} ({final.height:,} rows)")
 

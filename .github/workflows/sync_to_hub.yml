@@ -30,5 +30,4 @@ jobs:
           hf_token: ${{ secrets.HF_TOKEN }}
           exclude: |
             pipeline/*
-            scripts/*
             tests/*

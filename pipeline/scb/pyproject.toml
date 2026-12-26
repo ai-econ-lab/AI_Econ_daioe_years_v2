@@ -9,10 +9,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [
-    "jupyter>=1.1.1",
-    "pytest>=9.2.0",
-]
+dev = ["pytest>=9.2.0"]
+# For the walkthrough: uv run --group notebook jupyter lab
+notebook = ["jupyter>=1.1.1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
