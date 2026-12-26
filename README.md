@@ -99,7 +99,7 @@ Grey boxes are data and code, white boxes are steps, and purple boxes are what u
 | `pipeline/scb/` | First stage: downloads employment from the SCB API |
 | `pipeline/daioe/` | Second stage: adds the AI exposure scores and employment changes |
 | `pipeline/notebooks/` | Walkthroughs that run each stage one step at a time |
-| `pipeline/validate.py` | Checks a new dataset has to pass |
+| `pipeline/validate.py`, `pipeline/checks/` | Checks a new dataset has to pass |
 | `tests/`, `pipeline/tests/` | Tests for the app and for the pipeline |
 
 Developed by the [AI-Econ Lab](https://ai-econlab.com).
