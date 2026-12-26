@@ -9,6 +9,13 @@ on:
       - "pipeline/**"
       - .github/workflows/pipeline.yml
   workflow_dispatch:
+    inputs:
+      accept_revisions:
+        description: >-
+          Accept revised employment: publish even if SCB changed an SSYK3 group
+          by more than 10% in a year already published
+        type: boolean
+        default: false
 
 # One run at a time, and never stop one halfway through publishing.
 concurrency:
@@ -45,9 +52,17 @@ jobs:
       # Gate: if the dataset or the app's tests fail, the job stops before
       # anything is committed, released or deployed.
       - name: Check the dataset, and the app with it
+        env:
+          # Empty on scheduled and push runs, which have no inputs.
+          ACCEPT_REVISIONS: ${{ inputs.accept_revisions }}
         run: |
+          options=()
+          if [ "${ACCEPT_REVISIONS}" = "true" ]; then
+            options+=(--accept-revisions)
+          fi
           uv run --frozen python pipeline/validate.py \
-            "pipeline/daioe/data/${DATASET}" --previous "data/${DATASET}"
+            "pipeline/daioe/data/${DATASET}" --previous "data/${DATASET}" \
+            "${options[@]}"
           cp "pipeline/daioe/data/${DATASET}" data/
           uv run --frozen pytest
 

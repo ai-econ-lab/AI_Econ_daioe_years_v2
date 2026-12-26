@@ -27,12 +27,18 @@ def merge_daioe_scb(
     pl.LazyFrame
         Joined frame with DAIOE metrics and SCB employment weights.
 
+    Raises
+    ------
+    polars.exceptions.ComputeError
+        On collect, if an occupation appears twice in a year in either frame.
+
     """
     return daioe_lf.join(
         scb_lf_level4,
         left_on=["year", "code_4"],
         right_on=["year", "ssyk_code"],
         how="left",
+        validate="1:1",
     )
 
 

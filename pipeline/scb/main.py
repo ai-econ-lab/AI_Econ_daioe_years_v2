@@ -23,7 +23,7 @@ from src.config import (
 )
 from src.log import log
 from src.merge import merge_tables
-from src.pull import pull_tables
+from src.pull import pull_optional_tables, pull_tables
 
 
 def main() -> None:
@@ -31,7 +31,7 @@ def main() -> None:
     start = datetime.now(tz=UTC)
     log("=== SCB Employment Pipeline ===")
 
-    raw = pull_tables(SSYK12_TABLES | SSYK96_TABLES)
+    raw = pull_tables(SSYK12_TABLES) | pull_optional_tables(SSYK96_TABLES)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     for name, table in raw.items():
         table.write_parquet(RAW_DIR / f"{name}.parquet")

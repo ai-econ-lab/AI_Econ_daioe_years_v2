@@ -9,6 +9,16 @@ from pyscbwrapper import SCB
 from src.config import RAW_SORT, UNIDENTIFIED_CODE, TableSpec
 from src.log import log
 
+# What a failed download can raise: network errors (requests uses OSError),
+# replies that are not JSON or have an unexpected shape, and polars errors.
+DOWNLOAD_ERRORS: tuple[type[Exception], ...] = (
+    OSError,
+    ValueError,
+    LookupError,
+    TypeError,
+    pl.exceptions.PolarsError,
+)
+
 
 def find_key(variables: dict[str, Any], needle: str) -> str:
     """Return the first SCB variable name containing ``needle``, ignoring case."""
@@ -129,3 +139,25 @@ def pull_tables(tables: dict[str, TableSpec]) -> dict[str, pl.DataFrame]:
     for name, frame in frames.items():
         log(f"Pulled {name}: {frame.height:,} rows")
     return frames
+
+
+def pull_optional_tables(tables: dict[str, TableSpec]) -> dict[str, pl.DataFrame]:
+    """
+    Download tables the dataset does not need, and carry on if that fails.
+
+    Parameters
+    ----------
+    tables : dict[str, TableSpec]
+        Table specifications by name.
+
+    Returns
+    -------
+    dict[str, pl.DataFrame]
+        Cleaned tables by name, or no tables at all if any download failed.
+
+    """
+    try:
+        return pull_tables(tables)
+    except DOWNLOAD_ERRORS as error:
+        log(f"Skipped optional {list(tables)}: {type(error).__name__}: {error}")
+        return {}
