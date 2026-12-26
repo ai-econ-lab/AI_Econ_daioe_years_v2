@@ -7,7 +7,7 @@ This dashboard brings together yearly employment statistics from Statistics Swed
 | Source | Description |
 |---|---|
 | [Swedish Occupational Register, SCB](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/labour-force-supply/the-swedish-occupational-register-with-statistics/) | Yearly employment counts and year-over-year changes by occupation, gender, and age group |
-| [DAIOE Framework](https://www.ai-econlab.com/ai-exposure-daioe) | Data-driven AI Occupational Exposure scores across multiple AI capability sub-domains |
+| [DAIOE Framework](https://ai-econlab.com/daioe/) | Data-driven AI Occupational Exposure scores across multiple AI capability sub-domains |
 
 ---
 
