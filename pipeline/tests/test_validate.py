@@ -6,7 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from checks.previous import check_against_previous
+from checks.previous import check_against_previous, check_revisions
 from checks.structure import check_structure
 from checks.values import check_values
 from validate import main
@@ -152,6 +152,17 @@ def test_large_revisions_need_acceptance(dataset: pl.DataFrame) -> None:
         assert change in failure
         assert check_against_previous(revised, dataset, accept_revisions=True) == []
     assert check_against_previous(revise(dataset, 1.05), dataset) == []
+
+
+def test_small_groups_may_be_revised(dataset: pl.DataFrame) -> None:
+    """A group is checked from 200 deployed people, whatever the new count is."""
+    in_group = (pl.col("level") == "SSYK3") & (pl.col("ssyk_code") == "323")
+    group = dataset.filter(in_group, pl.col("year") == 2014)
+    for people, failures in ((199, 0), (200, 1)):
+        # One row holds the whole group, so its size is exact.
+        deployed = group.head(1).with_columns(count=pl.lit(people, pl.Int64))
+        revised = deployed.with_columns(pl.col("count") * 2)
+        assert len(check_revisions(revised, deployed)) == failures
 
 
 def test_accepting_revisions_skips_nothing_else(dataset: pl.DataFrame) -> None:
