@@ -37,10 +37,12 @@ Data sources, key concept definitions, SSYK level descriptions, DAIOE sub-domain
 
 ## Dataset Releases
 
-The dataset the app reads, `daioe_scb_years_processed.parquet`, is also published as a GitHub release asset. `dataset-latest` holds the current file and is overwritten on every run. Each time the content changes, a dated release, `dataset-YYYY-MM-DD`, is also created; later runs leave it as it is (unless the data changes again on the same day), so cite one of those for a fixed version. GitHub shows each file's SHA-256 next to the asset. List them with:
+Each time the data change, the dataset is published as a [GitHub release](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases) named after the date, such as `dataset-2026-12-25`. A release does not change afterwards, so cite its name for a fixed version.
 
-```bash
-gh release list --repo ai-econ-lab/AI_Econ_daioe_years_v2
+The newest version is always at this link:
+
+```
+https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases/latest/download/daioe_scb_years_processed.parquet
 ```
 
 ## Tech Stack
