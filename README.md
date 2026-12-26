@@ -21,7 +21,7 @@ A dashboard that combines yearly employment in Sweden with AI exposure scores, f
 | [Swedish Occupational Register, SCB](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/labour-force-supply/the-swedish-occupational-register-with-statistics/) | Yearly employment by occupation, sex and age group |
 | [DAIOE](https://ai-econlab.com/daioe/) | AI exposure scores by occupation |
 
-Download the [newest dataset](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases/latest/download/daioe_scb_years_processed.parquet) (Parquet). To cite a fixed version, use a dated [release](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases), such as `dataset-2026-12-25`. Releases do not change once published.
+Download the [newest dataset](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases/latest/download/daioe_scb_years_processed.parquet) (Parquet). All versions are on the [releases page](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases).
 
 ## Development
 
@@ -45,6 +45,54 @@ uv run --directory pipeline/scb python main.py
 uv run --directory pipeline/daioe python main.py
 ```
 
+## How the repository is set up
+
+```mermaid
+flowchart TB
+    accTitle: How the data and the app are updated
+    accDescr: SCB employment and DAIOE scores go through a daily pipeline of three steps. The result is saved in the data folder and published as a release. The data and the app code are tested and then sent to the live app on Hugging Face.
+
+    employment["SCB employment"]:::data
+    scores["DAIOE scores"]:::data
+
+    subgraph pipeline["pipeline.yml, every day"]
+        direction LR
+        scb["pipeline/scb<br/>download employment"]:::step --> daioe["pipeline/daioe<br/>add AI scores"]:::step --> validate["pipeline/validate.py<br/>check the dataset"]:::step
+    end
+
+    dataset["data/<br/>the app's dataset"]:::data
+    code["app.py, src/, md_files/<br/>the app's code and texts"]:::data
+    release["Dated release<br/>for download"]:::result
+
+    subgraph deploy["sync_to_hub.yml, on every change to main"]
+        direction LR
+        tests["tests.yml<br/>run all tests"]:::step --> sync["copy the app to<br/>Hugging Face"]:::step
+    end
+
+    app["Live app"]:::result
+
+    employment --> pipeline
+    scores --> pipeline
+    pipeline -->|if the data changed| release
+    pipeline -->|if the data changed| dataset
+    dataset --> deploy
+    code --> deploy
+    deploy --> app
+
+    classDef data fill:#e4e4e4,stroke:#4e4e4e,color:#1a1a1a
+    classDef step fill:#ffffff,stroke:#4e4e4e,color:#1a1a1a
+    classDef result fill:#dccfe9,stroke:#6a408d,color:#1a1a1a
+    style pipeline fill:none,stroke:#7e7e7e
+    style deploy fill:none,stroke:#7e7e7e
+    linkStyle default stroke:#7e7e7e
+```
+
+Grey boxes are data and code, white boxes are steps, and purple boxes are what users see.
+
+- **Data:** every day, `pipeline.yml` rebuilds the dataset and checks it. If the data changed, it updates `data/` and publishes a new release.
+- **App:** every change to `main` is tested and then sent to the live app. To change something, open a pull request to `main`.
+- **Look:** `sync_brand.yml` copies the lab's colors and logo from [ai-econ-lab/brand](https://github.com/ai-econ-lab/brand) every day.
+
 | Folder | Content |
 | --- | --- |
 | `app.py`, `src/`, `md_files/` | The Shiny app and its texts |
@@ -53,7 +101,5 @@ uv run --directory pipeline/daioe python main.py
 | `pipeline/daioe/` | Adds the AI exposure scores and employment changes |
 | `pipeline/validate.py` | Checks a new dataset has to pass |
 | `tests/` | Tests for the app and the dataset checks |
-
-To change something, open a pull request to `main`. Merging it updates the live app. Every day, `pipeline.yml` rebuilds and checks the dataset, and publishes a new release if the data changed.
 
 Developed by the [AI-Econ Lab](https://ai-econlab.com).
