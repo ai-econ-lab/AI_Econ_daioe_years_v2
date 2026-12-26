@@ -10,121 +10,50 @@ pinned: false
 
 # DAIOE Years Explorer: Swedish Occupations
 
-An interactive dashboard that brings together yearly employment statistics from Statistics Sweden (SCB) and AI-exposure scores from the DAIOE framework. Built to support research into how AI may be reshaping labor market outcomes across Swedish occupations at all four SSYK 2012 levels.
+A dashboard that combines yearly employment in Sweden with AI exposure scores, for occupations at all four SSYK 2012 levels. You can look at one occupation, compare up to five, or download the data.
 
-## Features
+**[Open the app](https://ai-econ-lab-daioe-explorer-years.hf.space)**. Its About tab explains the definitions and the limits of the data.
 
-**Single Occupation**
-Inspect one occupation at a time. View employment value boxes (1/3/5-year change, all sexes), an AI exposure bar chart ranked by percentile across sub-domains, and two employment trend charts (percentage change and absolute headcount) broken down by age group. An optional sex overlay appends per-sex lines alongside the aggregate series.
+## Data
 
-**Compare Occupations**
-Select up to five occupations side by side, with support for cross-level comparison via "All Levels" mode. Includes a summary table with employment and percentage changes, a radar chart comparing AI percentile scores across sub-domains, and a combined annual employment change line chart.
-
-**Download Data**
-Filter by SSYK level, year range, sex, age group, and occupation, then export the underlying row-level data as CSV, Parquet, or Excel. The download includes ages 65 to 69, which SCB reports only from 2023; the charts and tables cover ages 16 to 64.
-
-**About**
-Data sources, key concept definitions, SSYK level descriptions, DAIOE sub-domain coverage, and caveats.
-
-## Data Sources
-
-| Source | Description |
+| Source | Content |
 | --- | --- |
-| [Swedish Occupational Register, SCB](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/labour-force-supply/the-swedish-occupational-register-with-statistics/) | Yearly employment counts and changes by occupation, sex, and age group |
-| [DAIOE Framework](https://www.ai-econlab.com/ai-exposure-daioe) | Data-driven AI Occupational Exposure scores across multiple AI capability sub-domains |
+| [Swedish Occupational Register, SCB](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/labour-market/labour-force-supply/the-swedish-occupational-register-with-statistics/) | Yearly employment by occupation, sex and age group |
+| [DAIOE](https://ai-econlab.com/daioe/) | AI exposure scores by occupation |
 
-**Coverage:** Sweden, SSYK 2012 levels 1–4 (major groups through unit groups), updated yearly.
+Download the [newest dataset](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases/latest/download/daioe_scb_years_processed.parquet) (Parquet). To cite a fixed version, use a dated [release](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases), such as `dataset-2026-12-25`. Releases do not change once published.
 
-## Dataset Releases
+## Development
 
-Each time the data change, the dataset is published as a [GitHub release](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases) named after the date, such as `dataset-2026-12-25`. A release does not change afterwards, so cite its name for a fixed version.
-
-The newest version is always at this link:
-
-```
-https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2/releases/latest/download/daioe_scb_years_processed.parquet
-```
-
-## Tech Stack
-
-- **[Shiny for Python](https://shiny.posit.co/py/)** (Express syntax) for the interactive UI
-- **[Polars](https://pola.rs/)** for all data wrangling via lazy evaluation
-- **[Plotly](https://plotly.com/python/)** for interactive charts
-- **[Great Tables](https://posit-dev.github.io/great-tables/)** for styled summary tables
-- **[uv](https://github.com/astral-sh/uv)** for dependency management
-- **Docker** for containerized deployment on Hugging Face Spaces
-
-## Local Development
+The project uses [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# Install dependencies
-uv sync
-
-# Run the app with auto-reload
+# Run the app
 uv run shiny run app.py --reload
-
-# Lint and format
-uv tool run ruff check .
-uv tool run ruff format .
 
 # Run the tests: the app, then the two pipeline stages
 uv run pytest
 uv run --directory pipeline/scb pytest
 uv run --directory pipeline/daioe pytest
 
-# Rebuild the dataset; the result is pipeline/daioe/data/daioe_scb_years_processed.parquet
+# Lint and format
+uv tool run ruff check .
+uv tool run ruff format .
+
+# Rebuild the dataset, saved in pipeline/daioe/data/
 uv run --directory pipeline/scb python main.py
 uv run --directory pipeline/daioe python main.py
-
-# Build and run the Docker image
-docker build -t ai-econ-daioe-years .
-docker run --rm -p 7860:7860 ai-econ-daioe-years
 ```
 
-## Project Structure
+| Folder | Content |
+| --- | --- |
+| `app.py`, `src/`, `md_files/` | The Shiny app and its texts |
+| `data/` | The dataset the app reads, updated automatically |
+| `pipeline/scb/` | Downloads employment from the SCB API |
+| `pipeline/daioe/` | Adds the AI exposure scores and employment changes |
+| `pipeline/validate.py` | Checks a new dataset has to pass |
+| `tests/` | Tests for the app and the dataset checks |
 
-```
-app.py                                    # Shiny Express app: theme and the four tabs
-src/
-  tabs/                                   # One module per tab
-  components.py                           # Chart card and employment boxes
-  data.py                                 # Dataset, input choices, markdown loading
-  brand.py                                # Fonts and colors from _brand.yml
-  constants.py                            # AI metrics, labels, age groups
-  calcs.py                                # Polars queries (no UI)
-  charts.py                               # Chart style and employment line charts
-  exposure_charts.py                      # AI exposure bar and radar charts
-  tables.py                               # Great Tables rendering
-  export.py                               # PNG, CSV, Parquet and Excel export
-tests/                                    # Tests for the app and the dataset checks
-data/
-  daioe_scb_years_processed.parquet       # The app's dataset (updated by CI)
-pipeline/                                 # Builds the dataset; each stage has its own packages
-  scb/                                    # Yearly employment from the SCB API
-  daioe/                                  # Adds the AI exposure scores and changes
-  validate.py                             # Checks a new dataset has to pass
-md_files/
-  intro.md                                # Sidebar intro text
-  about.md                                # About tab content
-.github/workflows/                        # See below
-```
+To change something, open a pull request to `main`. Merging it updates the live app. Every day, `pipeline.yml` rebuilds and checks the dataset, and publishes a new release if the data changed.
 
-## Automation
-
-```mermaid
-graph LR
-    scb[pipeline/scb] --> daioe[pipeline/daioe] --> check[Checks and tests] --> main --> HF[Hugging Face Spaces]
-```
-
-| Workflow | Runs | What it does |
-| --- | --- | --- |
-| `pipeline.yml` | Daily, by hand, or when the pipeline changes on `main` | Pulls the SCB data, adds the DAIOE scores, checks the dataset with `pipeline/validate.py` and the app's tests, commits it if it changed, publishes the dataset releases and deploys |
-| `tests.yml` | On pull requests and before every deployment | Runs the tests of the app and both pipeline stages |
-| `sync_to_hub.yml` | On every push to `main`, and after `pipeline.yml` | Runs the tests, then syncs the app to the Hugging Face Space, which rebuilds it |
-| `sync_brand.yml` | Daily | Copies the colors and logo from `ai-econ-lab/brand` |
-
-To change something, work on a short-lived branch and open a pull request to `main`.
-
-## About the Project
-
-Developed by the [AI-Econ Lab](https://www.ai-econlab.com) as part of ongoing research into the intersection of artificial intelligence and labor markets.
+Developed by the [AI-Econ Lab](https://ai-econlab.com).
